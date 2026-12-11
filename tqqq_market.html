@@ -1555,15 +1555,15 @@ const LT={
   const cA=LT.curve(W,AB.A,i0+j,i1,'t'),cB=LT.curve(W,AB.B,i0+j,i1,'t');const v=cA.map((x,i)=>0.7*x+0.3*cB[i]),q=cA.q.map((x,i)=>0.7*x+0.3*cB.q[i]);
   const ds=P.slice(j).map(w=>w.d),px=P.slice(j).map(w=>w.t),c=LT.taxify(ds,px,q,v);return {j,v:P.map((w,i)=>i<j?null:c[i-j])}},
  /* 공포 지수 날짜→값: 내장 기록 + 계산표 2년치 + 받은 시세(덮어씀) */
- vx(){if(LT._vxo&&LT._vxk===LT._dk)return LT._vxo;const M=new Map();const [h,b]=LT_VX.trim().split('\n'),[d0,v0]=h.split('=');let t=Date.parse(d0+'T00:00:00Z');M.set(d0,+v0/100);for(const x of b.split(',')){t+=(+x[0])*864e5;M.set(new Date(t).toISOString().slice(0,10),+x.slice(1)/100)}
-  const put=c=>{try{const L=String(c).replace(/\r/g,'').trim().split('\n'),hd=L[0].split(','),di=hd.indexOf('date'),vi=hd.indexOf('vix');if(vi<0)return;L.slice(1).forEach(l=>{const q=l.split(','),d=(q[di]||'').slice(0,10),x=+q[vi];if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&x>0)M.set(d,x)})}catch(e){}};put(MKT_SNAPSHOT);if(typeof S!=='undefined'&&S.mkt&&S.mkt.csv)put(S.mkt.csv);LT._vxk=LT._dk;return LT._vxo=M},
+ vx(){if(LT._vxo&&LT._vxk===LT.extKey())return LT._vxo;const M=new Map();const [h,b]=LT_VX.trim().split('\n'),[d0,v0]=h.split('=');let t=Date.parse(d0+'T00:00:00Z');M.set(d0,+v0/100);for(const x of b.split(',')){t+=(+x[0])*864e5;M.set(new Date(t).toISOString().slice(0,10),+x.slice(1)/100)}
+  const put=c=>{try{const L=String(c).replace(/\r/g,'').trim().split('\n'),hd=L[0].split(','),di=hd.indexOf('date'),vi=hd.indexOf('vix');if(vi<0)return;L.slice(1).forEach(l=>{const q=l.split(','),d=(q[di]||'').slice(0,10),x=+q[vi];if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&x>0)M.set(d,x)})}catch(e){}};put(MKT_SNAPSHOT);if(typeof S!=='undefined'&&S.mkt&&S.mkt.csv)put(S.mkt.csv);LT._vxk=LT.extKey();return LT._vxo=M},
  /* 💵 예비 30% 투입 상태(2026-12-08 변경): 공포 지수 30 이상이면 투입, 20 이하로 내려오면 회수 (그 사이는 이전 상태 유지) — 나스닥100 날짜마다 그날(없으면 직전) 공포 지수로 판단 */
  vdep(D){const M=LT.vx();let v=null,st=0;return D.map(d=>{const x=M.get(d);if(x>0)v=x;if(v!=null){if(!st&&v>=FINAL.VH)st=1;else if(st&&v<=FINAL.VL)st=0}return {st,v}})},
  /* 🎯 최종 판정 곡선 (2026-12-01): 첫 화면 FINAL.calc와 같은 식을 나스닥100 일간 자료 전체에 돌림
     판정 w = 송팀장 50% + 폭락 경보 A 35% + B 15% · 실제 비중 = w×70% + 예비 30%(공포 지수 30 이상에서 투입·20 이하에서 회수하는 '투입 상태'이면서 w>0일 때만 · 2026-12-08 변경)
     송팀장: (나스닥100 > 250일선 또는 50일선 > 200일선) 또는 최고가 대비 −15%보다 덜 빠짐 → 보유
     사상 최고가는 2000-03-27 종가 4,704.73에서 시작(내장 자료가 2009년부터라서) · 신호 다음 거래일 종가에 비중 맞추기 · 현금 이자·수수료 0 */
- fin(){if(LT._fin&&LT._fink===LT._dk)return LT._fin;const X=LT.nx(),D=X.D,N=X.V,AB=LT.ab();
+ fin(){if(LT._fin&&LT._fink===LT.extKey())return LT._fin;const X=LT.nx(),D=X.D,N=X.V,AB=LT.ab();
   const VD=LT.vdep(D);let ath=4704.73,dep=0,f=null,e=null,sum=0,prev=null;const cs=[0];N.forEach((x,i)=>cs.push(cs[i]+x));const ma=(i,k)=>(cs[i+1]-cs[i+1-k])/k;const FL=[];
   for(let i=0;i<D.length;i++){ath=Math.max(ath,N[i]);const dd=N[i]/ath-1;dep=VD[i].st;
    sum+=N[i];if(i>=200)sum-=N[i-200];if(i<199)continue;
@@ -1574,7 +1574,7 @@ const LT={
    if(i<249)continue;const S=((N[i]>ma(i,250))||(ma(i,50)>ma(i,200))||dd>-SONG.T)?1:0;
    const w=0.5*S+0.35*f+0.15*e,act=Math.round((0.7*w+(dep&&w>0?0.3:0))*1e4)/1e4;
    if(act!==prev&&D[i+1]){FL.push({d:D[i+1],w:act});prev=act}}
-  LT._fink=LT._dk;return LT._fin={FL,w:prev}},
+  LT._fink=LT.extKey();return LT._fin={FL,w:prev}},
  finV(P,W,i0,i1){let j=0;const n=P.length;while(j<n&&!(P[j].t>0))j++;if(j>=n-1)return null;const FL=LT.fin().FL,d0=P[j].d;
   let k=0,w=0;while(k<FL.length&&FL[k].d<=d0){w=FL[k].w;k++}let px=P[j].t,q=w/px,c=1-w,cnt=0;const ds=[],xs=[],qs=[],vs=[];
   for(let i=j;i<n;i++){px=P[i].t;if(i>j)c*=LT.rfG(P[i-1].d,P[i].d);while(k<FL.length&&FL[k].d<=P[i].d){const V=q*px+c;w=FL[k].w;q=w*V/px;c=V-q*px;k++;cnt++}ds.push(P[i].d);xs.push(px);qs.push(q);vs.push(q*px+c)}
@@ -1849,7 +1849,7 @@ let i1=-1;for(let i=W.length-1;i>=0;i--)if(W[i].d<=e){i1=i;break}if(i1<=i0)i1=Ma
   const w0=W.find(w=>w.d===D0),r0=raw.find(r=>r.d===D0);const sc=w0&&r0?w0.t/Math.exp(r0.v/1000):1;
   const f0=LT.tqf(D0),out=raw.filter(r=>r.d<D0).map(r=>({d:r.d,t:Math.exp(r.v/1000)*sc*LT.tqf(r.d)/f0}));W.forEach(w=>{if(w.d>=D0)out.push({d:w.d,t:w.t})});
   LT._ddk=LT._dk;return LT._dd=out},
- nx(){const ek=LT._dk;if(LT._nxo&&LT._nxk===ek)return LT._nxo;const [h,b]=LT_NX.trim().split('\n');const [d0,v0]=h.split('=');const D=[d0],V=[Math.exp(+v0/1000)];let t=Date.parse(d0+'T00:00:00Z'),v=+v0;for(const x of b.split(',')){t+=(+x[0])*864e5;v+=+x.slice(1);D.push(new Date(t).toISOString().slice(0,10));V.push(Math.exp(v/1000))}
+ nx(){const ek=LT.extKey();  /* 2026-12-11: LT._dk는 그래프 계산 때만 바뀌어 맨 위 카드가 옛 자료를 쓰던 문제 → 시장 자료 자체로 키 */if(LT._nxo&&LT._nxk===ek)return LT._nxo;const [h,b]=LT_NX.trim().split('\n');const [d0,v0]=h.split('=');const D=[d0],V=[Math.exp(+v0/1000)];let t=Date.parse(d0+'T00:00:00Z'),v=+v0;for(const x of b.split(',')){t+=(+x[0])*864e5;v+=+x.slice(1);D.push(new Date(t).toISOString().slice(0,10));V.push(Math.exp(v/1000))}
   /* 계산표의 2년치 일간 자료·받은 시세로 빈 날을 채우고 덮어씀 (Yahoo 일괄 자료에 하루씩 빠지는 날이 있음) */
   {const M=new Map(D.map((d,i)=>[d,V[i]]));const put=c=>{try{const L=String(c).replace(/\r/g,'').trim().split('\n'),hd=L[0].split(','),di=hd.indexOf('date'),ni=hd.indexOf('ndx');L.slice(1).forEach(l=>{const q=l.split(','),d=(q[di]||'').slice(0,10),x=+q[ni];if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&x>0)M.set(d,x)})}catch(e){}};put(MKT_SNAPSHOT);if(typeof S!=='undefined'&&S.mkt&&S.mkt.csv)put(S.mkt.csv);const ks=[...M.keys()].sort();D.length=0;V.length=0;ks.forEach(d=>{D.push(d);V.push(M.get(d))})}
   const cs=[0];V.forEach(x=>cs.push(cs[cs.length-1]+x));const ix=new Map(D.map((d,i)=>[d,i]));LT._nxk=ek;return LT._nxo={D,V,cs,ix}},
@@ -2962,6 +2962,19 @@ const DD={EV:{"1987-10-05":"**블랙 먼데이** — 10월 19일 하루 만에 �
  /* 🧩 속사정(종목 폭) — GitHub가 모아 둔 br.json: TQQQ 구성종목마다 최근 1년 최고 종가 대비 하락 (2026-12-11 추가) */
  br:null,brAt:0,
  async brLoad(){if(Date.now()-DD.brAt<10*60e3)return;DD.brAt=Date.now();try{const b=await LIVE.ghJ('br.json',8000);if(b&&b.n>=50){DD.br=b;const el=document.getElementById('ddCard');if(el){const op=[...el.querySelectorAll('details')].map(d=>d.open);el.outerHTML=DD.card();const m=document.getElementById('ddCard');if(m)[...m.querySelectorAll('details')].forEach((d,i)=>{if(op[i])d.open=true})}}}catch(e){}},
+ /* 🕒 '종목 약세장 + 지수 조정' 며칠째 — 속사정 날짜별 기록: 내장 시작값(2025-06~2026-12-10, 지금 구성종목으로 재구성) + br.json의 bh(수집기가 날마다 쌓음)
+    상태 = 속사정 ≥50% 이고 나스닥100이 1년 고점 대비 −10% 이하 ~ −20% 초과. 20거래일 넘게 끊기면 새 사건 (백테스트와 같은 정의) */
+ BH0:{"s":"2025-06-02","g":"111131111311231111311141111311113111131111311113111131111311114111311113111131111311113111131111311113111131111311113111131123111131111311113112311231111311114111311113111131111411131111311113111131111311113111411113111131111311113111131111311114111311113111131114111131114111131111311113111131111311113111131111311114111311113111131111311113111131111311113111131111311113112311113111","v":[37.5,36.5,36.5,35.4,35.4,34.4,30.2,31.2,32.3,34.4,33.3,34.4,35.4,33.3,34.4,32.3,32.3,31.2,29.2,29.2,26.0,22.9,22.9,26.0,24.0,25.0,24.0,27.1,24.0,26.0,26.0,22.9,21.9,20.8,16.7,18.8,17.7,17.7,17.7,17.7,19.8,22.9,27.1,22.9,25.0,24.0,25.0,25.0,26.0,25.0,20.8,24.0,26.0,25.0,26.0,25.0,25.0,19.8,21.9,22.9,21.9,21.9,21.9,24.0,22.9,22.9,19.8,20.8,19.8,20.8,19.8,19.8,22.9,22.9,20.8,20.8,21.9,20.8,21.9,20.8,25.0,25.0,25.0,25.0,22.9,20.8,21.9,21.9,21.9,19.8,20.8,27.1,25.0,22.9,26.0,26.0,26.0,22.9,21.9,22.7,21.6,22.7,20.6,20.6,24.7,23.7,23.7,25.8,27.8,25.8,30.9,30.9,30.9,29.9,28.9,34.0,32.0,38.1,37.1,37.1,45.4,40.2,38.1,38.1,35.1,32.0,34.0,32.0,29.9,28.9,28.9,28.9,28.9,28.9,26.8,26.8,30.9,29.9,34.0,33.0,30.9,28.9,28.9,27.8,28.9,28.9,28.9,29.9,30.9,27.8,25.8,27.8,27.8,25.8,26.8,29.9,29.9,27.8,28.9,33.0,34.0,28.9,28.9,29.9,28.9,28.9,32.0,35.1,37.1,40.2,45.4,46.4,43.3,41.2,38.1,40.2,44.3,41.8,40.8,38.8,40.8,38.8,38.8,37.8,34.7,37.8,35.7,35.7,36.7,36.7,35.7,45.9,38.8,40.8,39.8,45.9,46.9,44.9,42.9,44.9,48.0,48.0,45.9,45.9,43.9,49.0,54.1,57.6,47.5,47.5,46.5,45.5,44.4,42.4,42.4,42.4,41.4,41.4,38.4,37.4,36.4,36.4,37.4,35.4,37.4,34.3,36.4,36.4,39.4,39.4,37.4,35.4,35.4,34.3,34.3,33.3,33.3,33.3,33.3,33.3,33.3,35.4,36.4,34.3,33.3,32.3,32.3,32.3,31.3,30.3,32.3,33.3,34.3,34.3,36.4,34.3,36.4,41.4,33.3,35.4,35.4,35.4,35.4,35.4,37.4,39.4,38.4,40.4,42.4,39.4,39.4,42.4,46.5,48.5,50.5,49.5,44.4,41.4,47.5,45.5,47.5,51.5,52.5,54.5,48.5,50.5,54.5,55.6,50.5,52.5,53.5,50.5,47.5,48.5,46.5,46.5,47.5,42.4,45.5,45.5,41.4,39.4,37.4,40.4,42.4,42.4,45.5,43.4,47.5,46.5,44.4,42.4,45.5,44.4,51.5,51.5,49.5,49.5,49.5,52.5,54.5,53.5,55.6,56.6,53.5,52.5,54.5,47.5,43.4,47.5,48.5,45.5,46.5,46.5,48.5,45.5,44.4,44.4,45.5,45.5,46.5,44.4,46.5,49.5,53.5,50.5,51.5,51.5,51.5,50.5,49.5,51.5,51.5,49.5,46.5,48.5,51.5,52.5,53.5,49.5,55.6,56.6,50.5,51.5,49.5,47.5,50.5,53.5,59.6,55.6,58.6,61.6,58.6,60.6,59.6,52.5,55.6,50.5,53.5,49.5,51.5,52.5,52.5,49.5,55.6]},
+ days(){try{const M=new Map(),b0=DD.BH0;let t=Date.parse(b0.s+'T00:00:00Z');M.set(b0.s,b0.v[0]);for(let i=0;i<b0.g.length;i++){t+=(+b0.g[i])*864e5;M.set(new Date(t).toISOString().slice(0,10),b0.v[i+1])}
+   if(DD.br){(DD.br.bh||[]).forEach(x=>M.set(x[0],x[1]))}
+   const X=LT.nx(),D=X.D,V=X.V,n=V.length;if(DD.br)M.set(D[n-1],DD.br.k20/DD.br.n*100);
+   const st=[];let last=null;for(let i=Math.max(0,n-420);i<n;i++){let h=0;for(let j=Math.max(0,i-251);j<=i;j++)if(V[j]>h)h=V[j];const dd=V[i]/h-1,b=M.has(D[i])?M.get(D[i]):last;if(M.has(D[i]))last=M.get(D[i]);if(b==null)continue;st.push({d:D[i],on:b>=50&&dd<=-0.10&&dd>-0.20,b,dd})}
+   let e=st.length-1;while(e>=0&&!st[e].on)e--;if(e<0||st.length-1-e>20)return {on:false,now:st[st.length-1]};
+   let s=e,gap=0;for(let i=e-1;i>=0;i--){if(st[i].on){s=i;gap=0}else if(++gap>20)break}
+   let k=0;for(let i=s;i<st.length;i++)if(st[i].on)k++;return {on:true,start:st[s].d,k,tot:st.length-s,now:st[st.length-1],cur:st[st.length-1].on}}catch(e){return null}},
+ daysH(){const r=DD.days();if(!r)return '';const n=r.now;if(!r.on){return n&&n.b>=50&&n.dd<=-0.20?`<div class="note" style="margin-top:4px">🕒 지금은 지수도 약세장(1년 고점 대비 −20% 이하)이라 '종목 약세장 + 지수 조정' 상태가 아니에요.</div>`:''}
+  const k=r.k,c=k>=60?'#b42318':k>=20?'#d9822b':'#5b6573',msg=k>=60?'⚠️ 과거에 60일 넘게 이어진 건 2008년 한 번이었고, 큰 하락으로 이어졌어요.':k>=20?'과거에 20일 넘게 이어진 5번 중 2번(2000·2008년)은 큰 하락, 3번(2003·2011·2025년)은 회복했어요. <b>60일</b>을 넘기면 2008년형 경고예요.':'과거엔 이 상태가 대부분 며칠 만에 끝났고, 20일 안에 끝난 13번 중 10번은 6개월 뒤 올랐어요.';
+  return `<div style="margin-top:6px;padding:7px 9px;border-radius:7px;background:#fff8ef;border:1px solid #f1d9b8;font-size:13.5px;line-height:1.55">🕒 <b>종목 약세장 + 지수 조정</b> 상태 <b style="color:${c};font-size:16px">${k}일째</b> <span class="note">(${esc(r.start.slice(5).replace('-','/'))} 시작 · 그동안 ${r.tot}거래일 중 ${k}일${r.cur?'':' · 오늘은 잠시 벗어남'})</span><br><span class="note">${msg} 이 상태일 때 6개월 안에 지수도 약세장이 된 경우는 18번 중 9번(종목이 괜찮은 조정은 26%)이었어요.</span></div>`},
  brL(r){return r>=50?['속은 약세장','#b42318']:r>=30?['속은 조정 이상','#d9822b']:['속은 비교적 건강','#1a7f37']},
  brH(){const b=DD.br;if(!b)return '';const r=b.k20/b.n*100,lb=DD.brL(r);
   const at=new Date(b.at*1000),ts=`${at.getMonth()+1}/${at.getDate()} ${String(at.getHours()).padStart(2,'0')}:${String(at.getMinutes()).padStart(2,'0')}`;
@@ -2991,6 +3004,7 @@ const DD={EV:{"1987-10-05":"**블랙 먼데이** — 10월 19일 하루 만에 �
    <div style="position:absolute;left:${x}%;top:-5px;width:6px;height:26px;background:#17202e;border:2px solid #fff;border-radius:3px;transform:translateX(-50%)"></div></div>
   <div style="font-size:13.5px;line-height:1.6">고점 <b>${Math.round(z.av).toLocaleString('en-US')}</b> (${esc(z.ad)}) · 지금 ${Math.round(z.v).toLocaleString('en-US')} · 고점 뒤 ${z.td}거래일${lw>p+0.05?` · 이번 하락의 바닥 <b>−${f(lw)}%</b> (${esc(z.bd)})`:''}</div>
   ${msg?`<div class="note" style="margin-top:4px;line-height:1.55">📊 ${msg}</div>`:''}
+  ${DD.daysH()}
   ${B?`<div class="note" style="margin-top:4px;line-height:1.55">🧩 10% 이상 빠진 종목 ${B.k10}개 · 가운데 종목 ${(B.med*100).toFixed(1)}% · 20% 이상 빠진 종목의 TQQQ 속 비중 합 ${B.w20}% · 판정: 20%↓ 종목이 50% 이상 = 속은 약세장, 30~50% = 조정 이상, 30% 미만 = 비교적 건강</div>`:''}
   <details style="margin-top:6px"><summary style="cursor:pointer;font-size:13px;font-weight:700">과거 큰 하락(−20% 이상)과 회복 기간 · 바닥까지 간 사건</summary>
    <div class="tw"><table class="g" style="font-size:12.5px;margin-top:4px"><thead><tr><th style="padding:4px">시작</th><th class="n">바닥</th><th class="n">고점→바닥</th><th class="n">바닥→고점 회복</th></tr></thead><tbody>${rows}</tbody></table></div>
@@ -3004,7 +3018,7 @@ APP.views.home=function(){const t=f=>{try{return f()||''}catch(e){return ''}};
 boot();LIVE.refresh();LIVE.auto();
 
 /* 🔄 새 버전 알림 (PC용 파일 전용 — 아이폰 앱·아티팩트는 따로 처리) : GitHub의 version.txt가 이 파일보다 새로우면 위에 알림 · 누르면 새 파일 내려받기 */
-const FILE_BUILD='20261211135921';
+const FILE_BUILD='20261211141102';
 async function chkFileUpd(){if(typeof PWA!=='undefined'||typeof ART!=='undefined')return;try{const r=await fetch('https://raw.githubusercontent.com/jakekim213/Trillionare/main/version.txt?t='+Date.now(),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)return;const v=(await r.text()).trim();if(!/^\d{14}$/.test(v)||v<=FILE_BUILD||document.getElementById('fUpd'))return;
  const d=v.slice(0,4)+'-'+v.slice(4,6)+'-'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12),bs='border:0;border-radius:8px;padding:5px 10px;margin-left:6px;font:inherit;font-weight:700;cursor:pointer';
  const b=document.createElement('div');b.id='fUpd';b.className='noprint';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:90;background:#1f6feb;color:#fff;padding:10px 14px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:calc(100vw - 24px);font-size:14px;line-height:1.5';

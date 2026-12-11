@@ -194,7 +194,13 @@ try:
             n = len(dd)
             if n >= 50:
                 wt = {w[0]: w[2] for w in H['w']}
-                json.dump({'at': now, 'hat': hat, 'hi': hi, 'n': n, 'tot': len(syms),
+                # 날마다 속사정 기록(미국 날짜 기준, 같은 날은 덮어씀) — 화면의 '이 상태 며칠째' 계산용
+                import datetime as _dt
+                ts = max((v[2] for v in q.values() if len(v) > 2 and v[2]), default=now)
+                day = (_dt.datetime.utcfromtimestamp(ts) - _dt.timedelta(hours=5)).strftime('%Y-%m-%d')
+                bh = [x for x in (pb.get('bh') or []) if x[0] != day] + [[day, round(sum(v <= -0.20 for v in dd.values()) / n * 100, 1)]]
+                bh = sorted(bh)[-600:]
+                json.dump({'at': now, 'hat': hat, 'hi': hi, 'n': n, 'tot': len(syms), 'bh': bh,
                            'k10': sum(v <= -0.10 for v in dd.values()), 'k20': sum(v <= -0.20 for v in dd.values()),
                            'w20': round(sum(wt.get(s, 0) for s, v in dd.items() if v <= -0.20), 1),
                            'med': round(sorted(dd.values())[n // 2], 4), 'dd': dd}, open(f'{OUT}/br.json', 'w'), separators=(',', ':'))
