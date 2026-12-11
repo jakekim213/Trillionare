@@ -1,0 +1,31 @@
+name: 검증용 과거 자료 받기 (push 때 1번)
+on:
+  push:
+    paths: ['.github/workflows/btdata.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 받기
+        run: |
+          mkdir out && cd out
+          python3 - <<'PY'
+          import json,urllib.request,urllib.parse,time
+          UA={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130.0 Safari/537.36','Accept':'application/json'}
+          R={}
+          for s in ['^NDXE','QQEW','QQQE','^NDX','QQQ','RSP','^GSPC','^SPXEW']:
+            for host in ('query1','query2'):
+              try:
+                u=f'https://{host}.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(s,safe="")}?period1=0&period2={int(time.time())}&interval=1d'
+                J=json.load(urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=60))['chart']['result'][0]
+                q=J['indicators']['quote'][0]['close'];a=(J['indicators'].get('adjclose') or [{}])[0].get('adjclose')
+                R[s]={'t':J['timestamp'],'c':q,'a':a};print(s,len(q));break
+              except Exception as e:print('fail',s,host,e);time.sleep(3)
+          json.dump(R,open('bt.json','w'),separators=(',',':'))
+          PY
+          git init -q -b btdata && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm btdata && git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" btdata
