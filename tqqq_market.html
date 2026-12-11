@@ -918,8 +918,11 @@ const MARKS={D:{"end":"2026-11-12","Q":{"dist":[-0.23885,-0.2013,-0.1821,-0.1697
   const Q=D.Q,p={dist:MARKS.pr(Q.dist,dist),ret:MARKS.pr(Q.ret1y,ret),fg:MARKS.pr(Q.fg,fg),vxn:(v=>v==null?null:100-v)(MARKS.pr(Q.vxn,vxn)),cr:MARKS.pr(Q.credit,cr)};
   const vs=Object.values(p).filter(x=>x!=null),T=vs.length>=3?vs.reduce((s,v)=>s+v,0)/vs.length:null;
   const CV=D.CV,cp=CV.filter(x=>x<cape).length/CV.length*100;
+  /* 2026-12-11 추가: 1990년 이후 기준 위치 + '1871년 기준 80% 이상(비쌈)'이 1995년 이후 몇 %의 달에 켜졌는지(그달까지의 기록으로 계산) */
+  const C90=CV.slice((1990-1871)*12-1),cp90=C90.filter(x=>x<cape).length/C90.length*100;
+  if(MARKS._ex95==null||MARKS._exn!==CV.length){let on=0,k=0;for(let i=(1995-1871)*12-1;i<CV.length;i++){let lo=0;for(let j=0;j<i;j++)if(CV[j]<CV[i])lo++;if(lo/i>=0.8)on++;k++}MARKS._ex95=k?on/k*100:null;MARKS._exn=CV.length}
   const pe=capeLive?D.pe*sq.p/D.spx:D.pe,pp=D.PEH.filter(x=>x<pe).length/D.PEH.length*100,rt=cape/pe,rtp=D.RTH.filter(x=>x<rt).length/D.RTH.length*100,val=cape<30?'c':pe<25?'m':'e';
-  return {T,p,raw:{dist,ret,fg,vxn,cr,nd,ma},cape,cp,capeLive,crLive,pe,pp,rt,rtp,val,qt:(nq&&nq.t)||0}},
+  return {T,p,raw:{dist,ret,fg,vxn,cr,nd,ma},cape,cp,cp90,ex95:MARKS._ex95,capeLive,crLive,pe,pp,rt,rtp,val,qt:(nq&&nq.t)||0}},
  lab(t){return t<20?['얼음장','#2b6cb0']:t<40?['서늘','#4a90c2']:t<60?['보통','#8a95a5']:t<80?['따뜻','#e08a1e']:['뜨거움','#c0392b']},
  capeLab(c){return c<20?['쌈','#1a7f37']:c<25?['보통','#4c9a2a']:c<30?['조금 비쌈','#d9a21e']:c<35?['비쌈','#e0602a']:['아주 비쌈','#b42318']},
  /* 기록 그래프 */
@@ -2703,7 +2706,8 @@ const MK2={K:'tqqq_mk2ov',EPS:{s:'1990-01',v:[21.79,22.13,21.79,21.07,22.03,21.1
    <div style="flex:1 1 260px;min-width:0;background:#fff;border:1px solid #dfe4ea;border-radius:9px;padding:9px 11px"><div style="font-weight:800">① 계량 평가 — 가격이 역사에 비해 어디쯤?</div>
     <div style="font-size:14px;margin-top:4px">S&amp;P500 CAPE <b>${n.cape?n.cape.toFixed(1):'—'}</b> → 1871년 이후 <b>${f1(c.val)}%</b> 위치 (${c.vl==='exp'?'🔴 비쌈':'🟢 역사적 수준 근처'})</div>
     ${bar(c.val,'역사 가운데','쌈','비쌈')}
-    <div class="note" style="line-height:1.5">PER ${n.pe?n.pe.toFixed(1):'—'} → 1990년 이후 ${f1(n.pp)}% 위치. 막스: 가격이 역사적 수준과 비슷할 때가 좋은 출발점. 80% 넘으면 '비쌈'으로 봐요.</div></div>
+    <div class="note" style="line-height:1.5">1990년 이후 기준으로는 CAPE ${f1(n.cp90)}% 위치 · PER ${n.pe?n.pe.toFixed(1):'—'} → 1990년 이후 ${f1(n.pp)}% 위치.<br>막스: 가격이 역사적 수준과 비슷할 때가 좋은 출발점. <b>'80% 넘으면 비쌈'은 막스가 아니라 이 파일이 정한 기준</b>이에요.</div>
+    <div class="note" style="line-height:1.5;margin-top:4px;padding:6px 8px;background:#fffbe6;border-radius:6px">⚠️ 이 기준으로는 <b>1995년 이후 ${f1(n.ex95)}%의 달이 '비쌈'</b>이었어요(1990년 이후 CAPE 가운데값 26 — 1950~1989년 15의 거의 두 배). 그래서 <b>사고팔 때를 알려주는 신호가 아니라</b>, "앞으로 10~16년 수익이 지난날보다 낮을 수 있다"는 <b>장기 기대치</b>로 읽어요. CAPE는 1~5년 뒤 수익과는 관계가 약하고(R² 0.03~0.26) 16년 뒤와는 강했어요(0.86, CFA 협회 2026-11). 반대로 연구개발비 회계 등 때문에 요즘 CAPE가 부풀려졌다는 반론도 있어요(이를 고친 CAPE-H ≈ 25, 미 연준 팔라초 2026-12). 최종 판정 계산에는 들어가지 않아요.</div></div>
    <div style="flex:1 1 260px;min-width:0;background:#fff;border:1px solid #dfe4ea;border-radius:9px;padding:9px 11px"><div style="font-weight:800">② 질적 평가 — 사람들이 들떴나, 겁먹었나?</div>
     <div style="font-size:14px;margin-top:4px">합친 온도 <b>${f1(c.qual)}</b> ${cl(c.qual)} <span class="note">(자동 온도 ${f1(c.T)}${c.cnt>=5?` + 특징표 왼쪽 비율 ${f1(c.chk)}의 평균`:''})</span></div>
     ${bar(c.qual,'보통','겁먹음 (30↓)','들뜸 (70↑)')}
@@ -2937,7 +2941,7 @@ APP.views.home=function(){const t=f=>{try{return f()||''}catch(e){return ''}};
 boot();LIVE.refresh();LIVE.auto();
 
 /* 🔄 새 버전 알림 (PC용 파일 전용 — 아이폰 앱·아티팩트는 따로 처리) : GitHub의 version.txt가 이 파일보다 새로우면 위에 알림 · 누르면 새 파일 내려받기 */
-const FILE_BUILD='20261208071730';
+const FILE_BUILD='20261211115100';
 async function chkFileUpd(){if(typeof PWA!=='undefined'||typeof ART!=='undefined')return;try{const r=await fetch('https://raw.githubusercontent.com/jakekim213/Trillionare/main/version.txt?t='+Date.now(),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)return;const v=(await r.text()).trim();if(!/^\d{14}$/.test(v)||v<=FILE_BUILD||document.getElementById('fUpd'))return;
  const d=v.slice(0,4)+'-'+v.slice(4,6)+'-'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12),bs='border:0;border-radius:8px;padding:5px 10px;margin-left:6px;font:inherit;font-weight:700;cursor:pointer';
  const b=document.createElement('div');b.id='fUpd';b.className='noprint';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:90;background:#1f6feb;color:#fff;padding:10px 14px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:calc(100vw - 24px);font-size:14px;line-height:1.5';
