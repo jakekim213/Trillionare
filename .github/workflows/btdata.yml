@@ -8,8 +8,11 @@ permissions:
 jobs:
   get:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
+      - uses: actions/checkout@v4
+      - name: 보유 종목 목록
+        run: git fetch -q --depth 1 origin data
       - name: 받기
         run: |
           mkdir out && cd out
@@ -26,6 +29,21 @@ jobs:
                 R[s]={'t':J['timestamp'],'c':q,'a':a};print(s,len(q));break
               except Exception as e:print('fail',s,host,e);time.sleep(3)
           json.dump(R,open('bt.json','w'),separators=(',',':'))
+          # 지금 TQQQ 구성종목 101개 일간 종가 전체 (속사정 과거 재구성용 — 지금 남아 있는 종목만이라 생존 편향 있음)
+          import subprocess
+          try:
+            H=json.loads(subprocess.run(['git','show','FETCH_HEAD:hold.json'],capture_output=True,text=True,cwd='..').stdout)
+          except Exception as e:print('hold 실패',e);H={'w':[]}
+          C={}
+          for w in H['w']:
+            s=w[0]
+            try:
+              u=f'https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(s,safe="")}?period1=0&period2={int(time.time())}&interval=1d'
+              J=json.load(urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=60))['chart']['result'][0]
+              C[s]={'t':J['timestamp'],'c':J['indicators']['quote'][0]['close']}
+            except Exception as e:print('fail',s,e)
+            time.sleep(0.4)
+          print('구성종목',len(C));json.dump(C,open('cons.json','w'),separators=(',',':'))
           PY
           git init -q -b btdata && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm btdata && git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" btdata
