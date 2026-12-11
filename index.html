@@ -2410,7 +2410,7 @@ saveWork=function(){PWA.save();toast('✔ 이 기기에 저장했습니다')};
 {const _o=openFile;openFile=async function(f){const r=await _o(f);setTimeout(PWA.save,50);return r}}
 
 /* 🔄 새 버전 알림: GitHub에 새 계산표가 올라오면(최대 몇 분) 화면 위에 알려 주고, 누르면 캐시를 피해 새로 엶 */
-const APP_BUILD='20261211115100';
+const APP_BUILD='20261211115559';
 async function chkUpd(){try{const r=await fetch('https://raw.githubusercontent.com/jakekim213/Trillionare/main/version.txt?t='+Date.now(),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)return;const v=(await r.text()).trim();
  if(/^\d{14}$/.test(v)&&v>APP_BUILD&&!document.getElementById('updBar')){const b=document.createElement('div');b.id='updBar';b.className='noprint';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:80;background:#1f6feb;color:#fff;padding:10px 16px;border-radius:24px;box-shadow:0 4px 14px rgba(0,0,0,.25);font-weight:700;cursor:pointer;max-width:calc(100vw - 24px)';b.textContent='🔄 새 버전이 있어요 — 눌러서 바로 적용';b.onclick=()=>{try{PWA.save()}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(b)}}catch(e){}}
 setTimeout(chkUpd,1500);setInterval(chkUpd,10*60e3);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chkUpd()});
@@ -2699,12 +2699,17 @@ const MK2={K:'tqqq_mk2ov',EPS:{s:'1990-01',v:[21.79,22.13,21.79,21.07,22.03,21.1
   const T=n.T==null?null:n.T,ov=MK2.g(),au=MK2.auto(n,T),fin=au.map((a,i)=>ov[i]==='L'||ov[i]==='R'?ov[i]:ov[i]==='N'?null:a.v),o=ov;
   const L=fin.filter(x=>x==='L').length,Rn=fin.filter(x=>x==='R').length,cnt=L+Rn,chk=cnt?L/cnt*100:null,nov=Object.keys(ov).length;
   const qual=chk!=null&&cnt>=5?(T==null?chk:(T+chk)/2):T;
-  const val=n.cp==null?null:n.cp; // CAPE 백분위 (1871~)
+  /* 2026-12-11 변경: 계량 평가 기준을 'CAPE 1871년부터 위치' → '금리 반영 ECY의 최근 30년 위치'로.
+     ECY(실러의 Excess CAPE Yield) = 1/CAPE − 실질 10년 금리(10년 국채 − 지난 10년 평균 물가상승률). 낮을수록 비쌈.
+     예전 기준은 1995년 이후 93%의 달을 '비쌈'으로 켜서 정보가 없었음 → 6가지 기준을 1990~2026년 앞날 수익으로 비교해 고름 */
+  let ecy=null,ep=null,real=null;try{const E=MK2.ECY,t=MARKS.D.tnx;if(n.cape&&t!=null){real=t-E.inf;ecy=100/n.cape-real;ep=E.v.filter(x=>x>ecy).length/E.v.length*100}}catch(e){}
+  const val=ep!=null?ep:(n.cp==null?null:n.cp); // ECY 최근 30년 '비싼 쪽' 위치 (없으면 CAPE 1871~)
   const ql=qual==null?null:qual<=30?'cold':qual>=70?'hot':'mid',vl=val==null?null:val>=80?'exp':'ok';
   let go=true;try{go=typeof FINAL!=='undefined'&&FINAL.calc()?FINAL.calc().w>0:SONG.calc().L.y}catch(e){}
   let ey=null;try{const D=MARKS.D,dt=D.peD||D.end,k=(+dt.slice(0,4)-1-1990)*12+(+dt.slice(5,7)-1),b=MK2.EPS.v[Math.min(k,MK2.EPS.v.length-1)];if(D.spx&&D.pe&&b)ey=D.spx/D.pe/b-1}catch(e){}
   const a3=[ey==null?null:ey>0,qual==null?null:qual<50,n.pp==null?null:n.pp<50];
-  return {n,T,chk,cnt,L,Rn,qual,val,ql,vl,go,o,ey,a3,au,fin,nov}},
+  return {n,T,chk,cnt,L,Rn,qual,val,ql,vl,go,o,ey,a3,au,fin,nov,ecy,ep,real}},
+ ECY:{"s":"1996-11","v":[1.12,1.0,0.6,0.61,0.34,0.27,0.17,0.2,0.32,0.24,0.28,0.47,0.66,0.64,0.89,0.7,0.46,0.33,0.35,0.47,0.4,0.7,1.37,1.56,0.98,1.08,0.85,0.6,0.24,0.21,-0.21,-0.56,-0.56,-0.53,-0.46,-0.65,-0.75,-1.07,-1.5,-1.26,-1.09,-0.83,-1.16,-0.91,-0.84,-0.71,-0.68,-0.5,-0.47,0.08,0.23,0.41,0.91,0.72,0.25,0.47,0.53,0.86,1.52,1.58,1.19,0.65,0.83,1.05,0.47,0.82,0.93,1.33,2.06,2.5,3.06,3.12,2.71,2.76,2.84,3.37,3.38,2.95,3.04,3.17,2.5,2.05,2.14,2.04,1.96,1.86,1.93,1.99,2.31,1.8,1.62,1.53,1.87,2.15,2.19,2.32,2.11,1.92,2.0,2.06,1.78,2.08,2.21,2.29,2.08,2.09,2.35,2.2,1.9,1.89,1.93,1.79,1.62,1.39,1.35,1.5,1.59,1.73,1.73,1.51,1.59,1.55,1.37,1.44,1.81,1.58,1.47,1.1,1.25,1.75,1.87,1.74,2.43,2.47,3.18,3.25,3.69,3.39,3.19,3.31,3.77,3.74,4.15,5.16,5.79,6.66,6.6,6.79,7.32,6.25,5.5,4.99,5.0,4.51,4.45,4.3,4.24,3.86,3.68,3.82,3.45,3.19,3.94,4.23,4.37,4.74,4.6,4.5,4.2,3.55,3.3,3.04,3.34,3.29,3.58,3.92,3.85,5.14,5.52,5.24,5.37,5.41,5.26,5.14,4.87,5.06,5.43,5.71,5.66,5.41,5.37,5.35,5.58,5.43,5.05,4.95,4.87,5.04,4.71,4.47,4.08,3.91,3.82,3.94,3.73,3.5,3.5,3.74,3.63,3.69,3.81,3.63,3.64,3.79,3.59,3.89,3.57,3.62,3.92,3.78,3.75,3.79,3.55,3.48,3.48,3.69,3.72,3.65,3.41,3.42,3.79,4.13,3.84,3.82,3.85,4.0,3.93,3.83,3.86,3.83,3.41,2.87,2.93,2.85,2.68,2.9,2.79,2.83,2.64,2.79,2.77,2.53,2.45,2.32,2.02,1.85,1.91,1.93,1.77,1.69,1.61,1.6,1.49,1.61,1.89,2.46,2.59,2.49,2.59,2.63,2.86,3.07,3.05,3.57,3.44,3.48,3.28,3.21,3.22,3.54,4.9,4.85,4.62,4.45,4.49,4.29,4.32,4.16,3.91,3.77,3.58,3.34,3.0,2.85,2.89,3.08,3.23,3.23,3.21,3.1,3.1,3.27,3.12,3.11,3.13,2.55,2.84,2.93,3.12,2.92,2.5,2.31,2.2,2.55,2.61,2.39,2.54,2.73,2.63,2.33,2.07,1.92,1.76,1.46,1.57,1.9,1.86,1.61,1.59,1.33,1.32,1.34,1.39,1.83,1.93,1.55,1.27,1.3,1.19,1.35,1.71,1.88,1.48,1.48,1.33,1.48,1.65,1.64,1.61,1.53,1.69,1.81,1.65,1.41,1.35,1.23,1.06,0.85,0.7],"inf":3.39,"infD":"2026-10"},
  card(){const c=MK2.calc();if(!c)return '';const n=c.n,f1=x=>x==null?'—':Math.round(x);
   const M={cold:{ok:['🟢🟢','적극 추가 매수','하락 때 쓰려고 모아 둔 여윳돈을 넣을 때예요. 막스: "이럴 땐 공격성이 필요하다."','#1a7f37'],exp:['🟢','조금 추가 매수','사람들은 겁먹었지만 가격은 아직 역사적으로 비싸요. 여윳돈의 일부(절반 이하)만.','#4c9a2a']},
    mid:{ok:['⚪','정해진 적립대로','매달 넣기로 한 돈만 꾸준히.','#5b6573'],exp:['⚪','정해진 적립대로 (추가 매수 보류)','가격이 비싸니 추가로 더 사지는 않아요.','#5b6573']},
@@ -2725,10 +2730,24 @@ const MK2={K:'tqqq_mk2ov',EPS:{s:'1990-01',v:[21.79,22.13,21.79,21.07,22.03,21.1
   <div style="display:flex;align-items:center;gap:12px;margin:8px 0"><span style="font-size:36px;line-height:1">${v[0]}</span><div><div style="font-size:clamp(20px,5.5vw,28px);font-weight:900;color:${v[3]};line-height:1.2">${v[1]}</div><div style="font-size:13.5px;line-height:1.55">${v[2]}</div></div></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
    <div style="flex:1 1 260px;min-width:0;background:#fff;border:1px solid #dfe4ea;border-radius:9px;padding:9px 11px"><div style="font-weight:800">① 계량 평가 — 가격이 역사에 비해 어디쯤?</div>
-    <div style="font-size:14px;margin-top:4px">S&amp;P500 CAPE <b>${n.cape?n.cape.toFixed(1):'—'}</b> → 1871년 이후 <b>${f1(c.val)}%</b> 위치 (${c.vl==='exp'?'🔴 비쌈':'🟢 역사적 수준 근처'})</div>
-    ${bar(c.val,'역사 가운데','쌈','비쌈')}
-    <div class="note" style="line-height:1.5">1990년 이후 기준으로는 CAPE ${f1(n.cp90)}% 위치 · PER ${n.pe?n.pe.toFixed(1):'—'} → 1990년 이후 ${f1(n.pp)}% 위치.<br>막스: 가격이 역사적 수준과 비슷할 때가 좋은 출발점. <b>'80% 넘으면 비쌈'은 막스가 아니라 이 파일이 정한 기준</b>이에요.</div>
-    <div class="note" style="line-height:1.5;margin-top:4px;padding:6px 8px;background:#fffbe6;border-radius:6px">⚠️ 이 기준으로는 <b>1995년 이후 ${f1(n.ex95)}%의 달이 '비쌈'</b>이었어요(1990년 이후 CAPE 가운데값 26 — 1950~1989년 15의 거의 두 배). 그래서 <b>사고팔 때를 알려주는 신호가 아니라</b>, "앞으로 10~16년 수익이 지난날보다 낮을 수 있다"는 <b>장기 기대치</b>로 읽어요. CAPE는 1~5년 뒤 수익과는 관계가 약하고(R² 0.03~0.26) 16년 뒤와는 강했어요(0.86, CFA 협회 2026-11). 반대로 연구개발비 회계 등 때문에 요즘 CAPE가 부풀려졌다는 반론도 있어요(이를 고친 CAPE-H ≈ 25, 미 연준 팔라초 2026-12). 최종 판정 계산에는 들어가지 않아요.</div></div>
+    <div style="font-size:14px;margin-top:4px">금리까지 반영한 가격(ECY) <b>${c.ecy!=null?c.ecy.toFixed(2)+'%':'—'}</b> → 최근 30년 중 <b>${f1(c.val)}%</b> 비싼 쪽 (${c.val==null?'—':c.val>=80?'🔴 비쌈':c.val<=20?'🔵 쌈':'⚪ 보통'})</div>
+    ${bar(c.val,'최근 30년 가운데','쌈','비쌈')}
+    <div class="note" style="line-height:1.55">ECY = 주식 이익률(1 ÷ CAPE ${n.cape?n.cape.toFixed(1):'—'} = ${n.cape?(100/n.cape).toFixed(2):'—'}%) − 실질 금리(10년 국채 ${(()=>{try{return MARKS.D.tnx.toFixed(2)}catch(e){return '—'}})()}% − 지난 10년 물가 ${MK2.ECY.inf}%${c.real!=null?' = '+c.real.toFixed(2)+'%':''}). <b>"주식이 채권보다 얼마나 더 벌어 주나"</b>예요.<br>참고: CAPE만 보면 1871년 이후 ${f1(n.cp)}% · 1990년 이후 ${f1(n.cp90)}% · PER ${n.pe?n.pe.toFixed(1):'—'}(1990년 이후 ${f1(n.pp)}%). '80% 넘으면 비쌈'은 이 파일이 정한 기준이에요.</div>
+    <details style="margin-top:6px"><summary style="cursor:pointer;font-size:13px;font-weight:700">🔬 왜 기준을 바꿨나 (2026-12-11 검증)</summary>
+    <div class="note" style="line-height:1.6;margin-top:4px">예전 기준(CAPE의 1871년 이후 위치)은 <b>1995년 이후 ${f1(n.ex95)}%의 달을 '비쌈'</b>으로 켜서 아무것도 알려주지 못했어요. 6가지 기준을 1990~2026년 실제 앞날 수익으로 비교했어요(그날까지의 자료만 사용).</div>
+    <div class="tw"><table class="g" style="font-size:12px;margin-top:4px"><thead><tr><th style="padding:4px">기준</th><th class="n">'비쌈' 켜진 달 (1995~)</th><th class="n">비쌈일 때 S&amp;P 3년 뒤 / 보통</th><th class="n">비쌈일 때 S&amp;P 10년 뒤 / 보통</th><th class="n">나스닥100 10년 뒤 / 보통</th></tr></thead><tbody>
+     <tr><td style="padding:4px">CAPE 1871년부터 (예전)</td><td class="n neg">93%</td><td class="n">+9.7% / +11.6%</td><td class="n">+6.9% / +12.9%</td><td class="n">+11.4% / +20.5%</td></tr>
+     <tr><td style="padding:4px">CAPE 최근 30년</td><td class="n neg">48%</td><td class="n">+9.3% / +10.3%</td><td class="n">+4.9% / +10.7%</td><td class="n">+7.8% / +16.7%</td></tr>
+     <tr><td style="padding:4px">CAPE 최근 20년</td><td class="n">42%</td><td class="n">+10.2% / +9.4%</td><td class="n">+7.2% / +7.5%</td><td class="n">+10.6% / +14.6%</td></tr>
+     <tr><td style="padding:4px">CAPE ÷ 최근 10년 가운데값</td><td class="n">25%</td><td class="n">+10.1% / +9.4%</td><td class="n">+7.0% / +8.9%</td><td class="n">+10.4% / +13.8%</td></tr>
+     <tr><td style="padding:4px">ECY 1962년부터</td><td class="n">27%</td><td class="n">+6.2% / +10.3%</td><td class="n">+4.8% / +9.6%</td><td class="n">+7.2% / +15.4%</td></tr>
+     <tr style="background:#eef7f1"><td style="padding:4px"><b>✅ ECY 최근 30년 (지금)</b></td><td class="n pos"><b>23%</b></td><td class="n"><b>+6.1%</b> / +10.0%</td><td class="n"><b>+4.6%</b> / +8.7%</td><td class="n"><b>+7.2%</b> / +14.1%</td></tr></tbody></table></div>
+    <ul class="note" style="margin:6px 0 0;padding-left:18px;line-height:1.6">
+     <li><b>고른 기준</b>: ① '비쌈'이 켜지는 달이 15~35%라서 켜졌을 때 뜻이 있을 것, ② 비쌈일 때 3년·10년 뒤 수익이 보통일 때보다 S&amp;P와 나스닥100 모두에서 낮을 것. 두 조건을 다 만족한 건 ECY 두 가지뿐이었고, 그중 최근 상황을 더 반영하는 30년판을 골랐어요.</li>
+     <li><b>새로 보이는 것</b>: ECY로 보면 2003~2025년은 <b>한 번도 '비쌈'이 아니었어요</b>(금리가 낮아 CAPE 30~38도 정당화됨). <b>2026년에 처음 다시 켜졌고</b>, CAPE가 아니라 <b>10년 금리가 5% 가까이 오른 것</b>이 원인이에요. 2002년 이후 처음 나온 진짜 경고예요.</li>
+     <li><b>한계</b>: ① 어떤 기준도 <b>1년 뒤</b>는 못 맞혔어요(순위 상관 −0.08~+0.01). ② 10년 예측력 자체는 CAPE(−0.79)가 ECY(−0.61)보다 높았어요 — ECY는 '켜질 때를 가려내는 것'이 나을 뿐이에요. 해외 연구에서도 ECY가 CAPE보다 예측을 개선하지 못했다는 결과가 있어요(Catanho·Saville 2022). ③ 10년 뒤 결과는 겹치는 기간이라 실제로 독립된 사례는 2~3번뿐이에요.</li>
+     <li>계산 확인: 실러가 발표한 ECY와 비교 — 2020년 9월 4.33%(이 파일 4.32%), 2021년 1월 3.41%(3.58%). 월평균 가격 차이로 0.0~0.2%p 달라요.</li>
+     <li>최종 판정 계산에는 들어가지 않아요(막스 카드 안의 참고용).</li></ul></details></div>
    <div style="flex:1 1 260px;min-width:0;background:#fff;border:1px solid #dfe4ea;border-radius:9px;padding:9px 11px"><div style="font-weight:800">② 질적 평가 — 사람들이 들떴나, 겁먹었나?</div>
     <div style="font-size:14px;margin-top:4px">합친 온도 <b>${f1(c.qual)}</b> ${cl(c.qual)} <span class="note">(자동 온도 ${f1(c.T)}${c.cnt>=5?` + 특징표 왼쪽 비율 ${f1(c.chk)}의 평균`:''})</span></div>
     ${bar(c.qual,'보통','겁먹음 (30↓)','들뜸 (70↑)')}
@@ -2775,7 +2794,7 @@ const MK2={K:'tqqq_mk2ov',EPS:{s:'1990-01',v:[21.79,22.13,21.79,21.07,22.03,21.1
    <li><b>막스 공격 3조건은 '기다리게' 만드는 단점이 있어요.</b> 1993년 이후 CAPE가 역사 중간보다 쌌던 날은 1%뿐이었어요. 그래서 엄격하게 3개를 다 기다리면 여윳돈이 현금으로 오래 놀아요. 사람들이 겁먹었을 때(온도 30↓) 넣는 것이 가장 나았어요.</li>
    <li>온도 80 이상일 때 절반 팔기는 조금 좋아 보였지만(18.7배), 75나 85로 바꾸면 오히려 나빠져서 우연으로 판단했어요.</li>
    <li>자동 온도는 1993년부터의 주간 기록(과거 전체와 비교한 백분위라 약간 '미래를 아는' 계산), CAPE 백분위는 그 시점까지의 과거만 사용 · 과거 계산이며 투자 자문이 아니에요.</li></ul></details></div>`},
- csv(){const c=MK2.calc();if(!c)return [];return [['[하워드 막스 두 가지 평가]'],['CAPE',c.n.cape?c.n.cape.toFixed(1):'','CAPE 백분위',Math.round(c.val||0),'자동 온도',c.T==null?'':Math.round(c.T),'내 체크(왼쪽%)',c.chk==null?'':Math.round(c.chk),'합친 온도',c.qual==null?'':Math.round(c.qual)],[]]}
+ csv(){const c=MK2.calc();if(!c)return [];return [['[하워드 막스 두 가지 평가]'],['CAPE',c.n.cape?c.n.cape.toFixed(1):'','ECY 30년 비싼쪽 %',Math.round(c.val||0),'자동 온도',c.T==null?'':Math.round(c.T),'내 체크(왼쪽%)',c.chk==null?'':Math.round(c.chk),'합친 온도',c.qual==null?'':Math.round(c.qual)],[]]}
 };
 {const _nl=NEWS.load;NEWS.load=async function(){const r=await _nl.apply(this,arguments);try{MK2.rr()}catch(e){}return r}}
 {const _s=SONG.card;SONG.card=function(){const h=_s();let m='';try{m=MK2.card()}catch(e){}const k=h.indexOf('<div class="card" id="newsCard"');return k>=0?h.slice(0,k)+m+h.slice(k):h+m}}
@@ -2963,7 +2982,7 @@ boot();PWA.load();LIVE.refresh();LIVE.auto();
 {const _r=render;render=function(){_r();if(!DIRTY){const b=document.getElementById('stBadge');if(b&&!/저장됨/.test(b.textContent)){b.className='badge final';b.textContent='✔ 이 기기에 저장됨'}}}}
 
 /* 🔄 새 버전 알림 (PC용 파일 전용 — 아이폰 앱·아티팩트는 따로 처리) : GitHub의 version.txt가 이 파일보다 새로우면 위에 알림 · 누르면 새 파일 내려받기 */
-const FILE_BUILD='20261211115100';
+const FILE_BUILD='20261211115559';
 async function chkFileUpd(){if(typeof PWA!=='undefined'||typeof ART!=='undefined')return;try{const r=await fetch('https://raw.githubusercontent.com/jakekim213/Trillionare/main/version.txt?t='+Date.now(),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)return;const v=(await r.text()).trim();if(!/^\d{14}$/.test(v)||v<=FILE_BUILD||document.getElementById('fUpd'))return;
  const d=v.slice(0,4)+'-'+v.slice(4,6)+'-'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12),bs='border:0;border-radius:8px;padding:5px 10px;margin-left:6px;font:inherit;font-weight:700;cursor:pointer';
  const b=document.createElement('div');b.id='fUpd';b.className='noprint';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:90;background:#1f6feb;color:#fff;padding:10px 14px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:calc(100vw - 24px);font-size:14px;line-height:1.5';
