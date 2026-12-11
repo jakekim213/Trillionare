@@ -2951,16 +2951,43 @@ const FINAL={
 {const _fC=APP.csv;APP.csv=function(){let r=[];try{r=FINAL.csv()}catch(e){}return r.concat(_fC())}}
 {const _mv=SONG.card;SONG.card=function(){const h=_mv(),a=h.indexOf('<div class="card" id="crashCard"'),b=h.indexOf('<div class="card" id="mk2Card"');if(a<0||b<a)return h;return h.slice(a,b)+h.slice(0,a)+h.slice(b)}}  /* 폭락 경보 카드를 맨 위로 (2026-11-25 사용자 요청) */
 
+/* 📉 QQQ(나스닥100) 고점 대비 하락 — 2026-12-11 추가
+   지금 하락률은 내장 나스닥100 일간 기록 + 받은 시세(LT.nx)로 계산. QQQ는 나스닥100을 그대로 따라가서 하락률이 거의 같음(2026-11-03 QQQ −9.79% vs 지수 −9.75%로 확인)
+   과거 하락 기록(DD.H)은 1985-10~2026-11 나스닥100 종가로 계산한 '고점 → 바닥 → 고점 회복' 구간들(−5% 이상, 끝난 것만) */
+const DD={H:{"dep":[-18.0,-6.2,-6.6,-39.9,-7.0,-16.5,-32.9,-5.3,-11.5,-6.5,-7.7,-18.5,-14.2,-5.6,-15.9,-8.3,-10.3,-14.0,-8.0,-14.4,-5.7,-6.1,-15.3,-6.4,-5.7,-6.5,-18.2,-6.6,-9.8,-23.0,-11.4,-11.9,-11.6,-12.0,-5.8,-8.4,-11.9,-10.5,-10.0,-82.9,-16.3,-5.1,-10.2,-10.4,-23.0,-11.1,-7.5,-28.0,-5.0,-12.8,-10.9,-7.4,-7.7,-35.6,-7.1,-13.6,-6.1,-22.9,-12.1,-11.3],"big":[{"a":"1987-10-05","b":"1987-10-26","z":-39.9,"r":"1989-05-26","m":19,"f":1},{"a":"1990-07-16","b":"1990-10-11","z":-32.9,"r":"1991-02-06","m":4,"f":3},{"a":"1998-07-20","b":"1998-10-08","z":-23.0,"r":"1998-11-09","m":1,"f":3},{"a":"2000-03-27","b":"2002-10-07","z":-82.9,"r":"2015-11-03","m":157,"f":30},{"a":"2018-08-29","b":"2018-12-24","z":-23.0,"r":"2019-04-17","m":4,"f":4},{"a":"2020-02-19","b":"2020-03-20","z":-28.0,"r":"2020-06-05","m":3,"f":1},{"a":"2021-11-19","b":"2022-12-28","z":-35.6,"r":"2023-12-15","m":12,"f":13},{"a":"2025-02-19","b":"2025-04-08","z":-22.9,"r":"2025-06-24","m":3,"f":2}]},
+ calc(){const X=LT.nx(),D=X.D,V=X.V,n=V.length;if(!n)return null;let ai=0;for(let i=0;i<n;i++)if(V[i]>=V[ai])ai=i;
+  let bi=ai;for(let i=ai;i<n;i++)if(V[i]<V[bi])bi=i;const dd=V[n-1]/V[ai]-1,low=V[bi]/V[ai]-1;
+  return{d:D[n-1],v:V[n-1],ad:D[ai],av:V[ai],dd,low,bd:D[bi],td:n-1-ai}},
+ card(){const z=DD.calc();if(!z)return '';const p=-z.dd*100,lw=-z.low*100,f=x=>x.toFixed(1),H=DD.H;
+  const col=p<5?'#1a7f37':p<10?'#8a6d00':p<20?'#d9822b':'#b42318',lab=p<0.05?'🏔️ 사상 최고가':p<5?'평범한 흔들림':p<10?'작은 하락':p<20?'조정 (−10% 이상)':p<30?'약세장 (−20% 이상)':'폭락 (−30% 이상)';
+  const x=Math.min(p,40)/40*100,lx=Math.min(lw,40)/40*100;
+  const steps=[10,15,20,30,50].filter(s=>s>=p+3),nx=steps[0];  /* 바로 코앞 단계(3%p 미만)는 거의 다 닿으니 건너뜀 */
+  const reach=H.dep.filter(q=>-q>=Math.max(p,5)),more=nx?reach.filter(q=>-q>=nx).length:0;
+  const msg=p>=3&&nx&&reach.length?`과거 1985년 이후 고점에서 <b>${f(Math.max(p,5))}% 이상</b> 빠진 하락 ${reach.length}번 중 <b>${more}번(${Math.round(more/reach.length*100)}%)</b>이 <b>−${nx}%</b>까지 더 갔어요.`:'';
+  const tick=(v,t)=>`<div style="position:absolute;left:${v/40*100}%;top:18px;transform:translateX(-50%);font-size:11px;color:#5b6573;white-space:nowrap">${t}</div><div style="position:absolute;left:${v/40*100}%;top:0;width:1px;height:16px;background:#fff;opacity:.8"></div>`;
+  const rows=H.big.map(e=>`<tr><td style="padding:4px">${e.a.slice(0,7)}</td><td class="n neg">${e.z}%</td><td class="n">${e.f}개월</td><td class="n">${e.m>=24?(e.m/12).toFixed(0)+'년':e.m+'개월'}</td></tr>`).join('');
+  return `<div class="card" id="ddCard" style="border:2px solid ${col};padding:12px 14px">
+  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><b>📉 QQQ(나스닥100) 고점 대비</b><span class="note">${esc(z.d)} 종가 기준</span></div>
+  <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:2px"><span style="font-size:32px;font-weight:800;color:${col}">${p<0.05?'0.0%':'−'+f(p)+'%'}</span><span style="font-weight:700;color:${col}">${lab}</span></div>
+  <div style="position:relative;height:16px;border-radius:8px;background:linear-gradient(90deg,#1a7f37,#c9b458 25%,#e0a050 50%,#c0392b 75%,#7a1f1f);margin:6px 0 22px">
+   ${tick(10,'−10% 조정')}${tick(20,'−20% 약세장')}${tick(30,'−30%')}${tick(40,'−40%↓')}
+   ${lw>p+0.05?`<div title="이번 하락의 바닥" style="position:absolute;left:${lx}%;top:-3px;width:3px;height:22px;background:#17202e;opacity:.35;transform:translateX(-50%)"></div>`:''}
+   <div style="position:absolute;left:${x}%;top:-5px;width:6px;height:26px;background:#17202e;border:2px solid #fff;border-radius:3px;transform:translateX(-50%)"></div></div>
+  <div style="font-size:13.5px;line-height:1.6">고점 <b>${Math.round(z.av).toLocaleString('en-US')}</b> (${esc(z.ad)}) · 지금 ${Math.round(z.v).toLocaleString('en-US')} · 고점 뒤 ${z.td}거래일${lw>p+0.05?` · 이번 하락의 바닥 <b>−${f(lw)}%</b> (${esc(z.bd)}, 흐린 막대)`:''}</div>
+  ${msg?`<div class="note" style="margin-top:4px;line-height:1.55">📊 ${msg}</div>`:''}
+  <details style="margin-top:6px"><summary style="cursor:pointer;font-size:13px;font-weight:700">과거 큰 하락(−20% 이상)과 회복 기간</summary>
+   <div class="tw"><table class="g" style="font-size:12.5px;margin-top:4px"><thead><tr><th style="padding:4px">시작</th><th class="n">바닥</th><th class="n">고점→바닥</th><th class="n">바닥→고점 회복</th></tr></thead><tbody>${rows}</tbody></table></div>
+   <ul class="note" style="margin:6px 0 0;padding-left:18px;line-height:1.6"><li>1985년 이후 끝난 하락 중 −10% 이상 35번, −20% 이상 8번, −30% 이상 4번, −50% 이상은 닷컴 1번이에요.</li><li>−20%를 넘은 8번 중 7번은 바닥에서 1년 반 안에 고점을 되찾았지만, 닷컴은 15년이 걸렸어요. TQQQ는 같은 하락에서 훨씬 더 깊이 빠져요(2022년 나스닥100 −36% 때 TQQQ −82%).</li><li>배당을 뺀 가격 기준이에요(QQQ 화면 가격과 같은 방식).</li></ul></details></div>`}};
 /* 🧹 2026-12-01 정리: 첫 화면 = ① 🎯 최종 판정(매매 판단) → ② 지금 시세 → ③ TQQQ 속 종목 → ④ 10만 달러 성장 차트 → ⑤ 참고(접힘: 막스 평가·뉴스 분위기)
    송팀장·폭락 경보 개별 카드는 계산(SONG.calc·CRASH.calc)만 쓰고 화면에서는 뺌 — 상태와 다음 조건은 최종 판정 표에 모두 있음 */
 APP.views.home=function(){const t=f=>{try{return f()||''}catch(e){return ''}};
  const ref=t(()=>typeof MARKS!=='undefined'&&MARKS.dec?MARKS.dec():'')+t(()=>MK2.card())+t(()=>NEWS.card());
- return t(()=>FINAL.card())+t(()=>LIVE.tick())+t(()=>CMP.card())+t(()=>LT.chartSec())
+ return t(()=>DD.card())+t(()=>FINAL.card())+t(()=>LIVE.tick())+t(()=>CMP.card())+t(()=>LT.chartSec())
   +(ref?`<details class="card" style="padding:10px 14px"><summary style="cursor:pointer;font-weight:700">📚 참고 — 하워드 막스 평가 · 뉴스 분위기 <span class="note" style="font-weight:400">(최종 판정 계산에는 안 쓰임 · 눌러서 펴기)</span></summary><div style="margin-top:10px">${ref}</div></details>`:'')};
 boot();LIVE.refresh();LIVE.auto();
 
 /* 🔄 새 버전 알림 (PC용 파일 전용 — 아이폰 앱·아티팩트는 따로 처리) : GitHub의 version.txt가 이 파일보다 새로우면 위에 알림 · 누르면 새 파일 내려받기 */
-const FILE_BUILD='20261211115559';
+const FILE_BUILD='20261211131421';
 async function chkFileUpd(){if(typeof PWA!=='undefined'||typeof ART!=='undefined')return;try{const r=await fetch('https://raw.githubusercontent.com/jakekim213/Trillionare/main/version.txt?t='+Date.now(),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)return;const v=(await r.text()).trim();if(!/^\d{14}$/.test(v)||v<=FILE_BUILD||document.getElementById('fUpd'))return;
  const d=v.slice(0,4)+'-'+v.slice(4,6)+'-'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12),bs='border:0;border-radius:8px;padding:5px 10px;margin-left:6px;font:inherit;font-weight:700;cursor:pointer';
  const b=document.createElement('div');b.id='fUpd';b.className='noprint';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:90;background:#1f6feb;color:#fff;padding:10px 14px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:calc(100vw - 24px);font-size:14px;line-height:1.5';
