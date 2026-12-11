@@ -175,6 +175,31 @@ try:
         q, x = hold.quotes(get, [w[0] for w in H['w']])
         json.dump({'at': now, 'q': q, 'x': x}, open(f'{OUT}/cq.json', 'w'), separators=(',', ':'))
         print('cq.json', len(q), len(x))
+        # ===== 🧩 속사정(종목 폭): 각 종목이 최근 1년 최고 종가보다 몇 % 아래인지 → br.json (2026-12-11 추가) =====
+        #  최고 종가는 6시간마다 1년 일봉으로 새로 구하고(spark 20종목씩), 지금 값은 방금 받은 cq 시세를 씀
+        try:
+            pb = {}
+            try: pb = json.load(open('prev_br.json'))
+            except Exception: pass
+            syms = [w[0] for w in H['w']]
+            hi, hat = pb.get('hi') or {}, pb.get('hat', 0)
+            if now - hat > 6 * 3600 or len(set(syms) - set(hi)) > 3:
+                S, hi2 = spark(syms, '1y', '1d'), {}
+                for s, o in S.items():
+                    c = [v for v in (o.get('close') or []) if v]
+                    if len(c) >= 120: hi2[s] = round(max(c), 4)
+                if len(hi2) >= len(syms) * 0.8: hi, hat = hi2, now
+                print('br 최고가 새로', len(hi2), '/', len(syms))
+            dd = {s: round(q[s][0] / max(hi[s], q[s][0]) - 1, 4) for s in syms if s in hi and s in q and q[s][0]}
+            n = len(dd)
+            if n >= 50:
+                wt = {w[0]: w[2] for w in H['w']}
+                json.dump({'at': now, 'hat': hat, 'hi': hi, 'n': n, 'tot': len(syms),
+                           'k10': sum(v <= -0.10 for v in dd.values()), 'k20': sum(v <= -0.20 for v in dd.values()),
+                           'w20': round(sum(wt.get(s, 0) for s, v in dd.items() if v <= -0.20), 1),
+                           'med': round(sorted(dd.values())[n // 2], 4), 'dd': dd}, open(f'{OUT}/br.json', 'w'), separators=(',', ':'))
+                print('br.json', n, '20%↓', sum(v <= -0.20 for v in dd.values()))
+        except Exception as e: print('br 실패', e)
 except Exception as e:
     print('구성종목 실패', e)
 

@@ -2959,7 +2959,13 @@ const DD={EV:{"1987-10-05":"**블랙 먼데이** — 10월 19일 하루 만에 �
  calc(){const X=LT.nx(),D=X.D,V=X.V,n=V.length;if(!n)return null;let ai=0;for(let i=0;i<n;i++)if(V[i]>=V[ai])ai=i;
   let bi=ai;for(let i=ai;i<n;i++)if(V[i]<V[bi])bi=i;const dd=V[n-1]/V[ai]-1,low=V[bi]/V[ai]-1;
   return{d:D[n-1],v:V[n-1],ad:D[ai],av:V[ai],dd,low,bd:D[bi],td:n-1-ai}},
- card(){const z=DD.calc();if(!z)return '';const p=-z.dd*100,lw=-z.low*100,f=x=>x.toFixed(1),H=DD.H;
+ /* 🧩 속사정(종목 폭) — GitHub가 모아 둔 br.json: TQQQ 구성종목마다 최근 1년 최고 종가 대비 하락 (2026-12-11 추가) */
+ br:null,brAt:0,
+ async brLoad(){if(Date.now()-DD.brAt<10*60e3)return;DD.brAt=Date.now();try{const b=await LIVE.ghJ('br.json',8000);if(b&&b.n>=50){DD.br=b;const el=document.getElementById('ddCard');if(el){const op=[...el.querySelectorAll('details')].map(d=>d.open);el.outerHTML=DD.card();const m=document.getElementById('ddCard');if(m)[...m.querySelectorAll('details')].forEach((d,i)=>{if(op[i])d.open=true})}}}catch(e){}},
+ brH(){const b=DD.br;if(!b)return '';const r=b.k20/b.n*100,lb=r>=50?['속은 약세장','#b42318']:r>=30?['속은 조정 이상','#d9822b']:['속은 비교적 건강','#1a7f37'];
+  const at=new Date(b.at*1000),ts=`${at.getMonth()+1}/${at.getDate()} ${String(at.getHours()).padStart(2,'0')}:${String(at.getMinutes()).padStart(2,'0')}`;
+  return `<div style="margin-top:6px;padding:7px 9px;border-radius:7px;background:#f6f8fb;font-size:13.5px;line-height:1.55">🧩 <b>속사정</b>: ${b.n}종목 중 <b style="color:${lb[1]}">${b.k20}개(${Math.round(r)}%)</b>가 최근 1년 최고가보다 <b>20% 이상</b> 낮아요 → <b style="color:${lb[1]}">${lb[0]}</b><br><span class="note">10% 이상 빠진 종목 ${b.k10}개 · 가운데 종목 ${(b.med*100).toFixed(1)}% · 20% 이상 빠진 종목의 TQQQ 속 비중 합 ${b.w20}% · ${ts} 기준. 지수는 큰 종목 비중이 커서 이 숫자와 다르게 움직여요.</span></div>`},
+ card(){DD.brLoad();const z=DD.calc();if(!z)return '';const p=-z.dd*100,lw=-z.low*100,f=x=>x.toFixed(1),H=DD.H;
   const col=p<5?'#1a7f37':p<10?'#8a6d00':p<20?'#d9822b':'#b42318',lab=p<0.05?'🏔️ 사상 최고가':p<5?'평범한 흔들림':p<10?'작은 하락':p<20?'조정 (−10% 이상)':p<30?'약세장 (−20% 이상)':'폭락 (−30% 이상)';
   const x=Math.min(p,40)/40*100,lx=Math.min(lw,40)/40*100;
   const steps=[10,15,20,30,50].filter(s=>s>=p+3),nx=steps[0];  /* 바로 코앞 단계(3%p 미만)는 거의 다 닿으니 건너뜀 */
@@ -2976,6 +2982,7 @@ const DD={EV:{"1987-10-05":"**블랙 먼데이** — 10월 19일 하루 만에 �
    <div style="position:absolute;left:${x}%;top:-5px;width:6px;height:26px;background:#17202e;border:2px solid #fff;border-radius:3px;transform:translateX(-50%)"></div></div>
   <div style="font-size:13.5px;line-height:1.6">고점 <b>${Math.round(z.av).toLocaleString('en-US')}</b> (${esc(z.ad)}) · 지금 ${Math.round(z.v).toLocaleString('en-US')} · 고점 뒤 ${z.td}거래일${lw>p+0.05?` · 이번 하락의 바닥 <b>−${f(lw)}%</b> (${esc(z.bd)})`:''}</div>
   ${msg?`<div class="note" style="margin-top:4px;line-height:1.55">📊 ${msg}</div>`:''}
+  ${DD.brH()}
   <details style="margin-top:6px"><summary style="cursor:pointer;font-size:13px;font-weight:700">과거 큰 하락(−20% 이상)과 회복 기간 · 바닥까지 간 사건</summary>
    <div class="tw"><table class="g" style="font-size:12.5px;margin-top:4px"><thead><tr><th style="padding:4px">시작</th><th class="n">바닥</th><th class="n">고점→바닥</th><th class="n">바닥→고점 회복</th></tr></thead><tbody>${rows}</tbody></table></div>
    <ul class="note" style="margin:6px 0 0;padding-left:18px;line-height:1.6"><li>1985년 이후 끝난 하락 중 −10% 이상 35번, −20% 이상 8번, −30% 이상 4번, −50% 이상은 닷컴 1번이에요.</li><li>−20%를 넘은 8번 중 7번은 바닥에서 1년 반 안에 고점을 되찾았지만, 닷컴은 바닥에서 13년(처음 고점에서 15년)이 걸렸어요. TQQQ는 같은 하락에서 훨씬 더 깊이 빠져요(2022년 나스닥100 −36% 때 TQQQ −82%).</li><li>사건이 여러 개면 바닥을 만든 가장 직접적인 사건을 <b>굵게</b> 표시했어요.</li><li>배당을 뺀 가격 기준이에요(QQQ 화면 가격과 같은 방식).</li></ul></details></div>`}};
@@ -2988,7 +2995,7 @@ APP.views.home=function(){const t=f=>{try{return f()||''}catch(e){return ''}};
 boot();LIVE.refresh();LIVE.auto();
 
 /* 🔄 새 버전 알림 (PC용 파일 전용 — 아이폰 앱·아티팩트는 따로 처리) : GitHub의 version.txt가 이 파일보다 새로우면 위에 알림 · 누르면 새 파일 내려받기 */
-const FILE_BUILD='20261211132530';
+const FILE_BUILD='20261211133238';
 async function chkFileUpd(){if(typeof PWA!=='undefined'||typeof ART!=='undefined')return;try{const r=await fetch('https://raw.githubusercontent.com/jakekim213/Trillionare/main/version.txt?t='+Date.now(),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)return;const v=(await r.text()).trim();if(!/^\d{14}$/.test(v)||v<=FILE_BUILD||document.getElementById('fUpd'))return;
  const d=v.slice(0,4)+'-'+v.slice(4,6)+'-'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12),bs='border:0;border-radius:8px;padding:5px 10px;margin-left:6px;font:inherit;font-weight:700;cursor:pointer';
  const b=document.createElement('div');b.id='fUpd';b.className='noprint';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:90;background:#1f6feb;color:#fff;padding:10px 14px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:calc(100vw - 24px);font-size:14px;line-height:1.5';
