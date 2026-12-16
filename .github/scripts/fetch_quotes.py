@@ -206,8 +206,28 @@ try:
                            'med': round(sorted(dd.values())[n // 2], 4), 'dd': dd}, open(f'{OUT}/br.json', 'w'), separators=(',', ':'))
                 print('br.json', n, '20%↓', sum(v <= -0.20 for v in dd.values()))
         except Exception as e: print('br 실패', e)
+
 except Exception as e:
     print('구성종목 실패', e)
+
+# ===== 💱 원·달러 환율 일간 종가(최근 2년) → fx.json (2026-12-17 추가) — 6시간마다 새로 받음 =====
+try:
+    pf = {}
+    try: pf = json.load(open('prev_fx.json'))
+    except Exception: pass
+    if now - pf.get('at', 0) > 6 * 3600 or not pf.get('d'):
+        o = spark(['KRW=X'], '2y', '1d').get('KRW=X') or {}
+        ts, cs = o.get('timestamp') or [], o.get('close') or []
+        import datetime as _dt
+        rows = {}
+        for t, c in zip(ts, cs):
+            if c: rows[(_dt.datetime.utcfromtimestamp(t) + _dt.timedelta(hours=9)).strftime('%Y-%m-%d')] = round(c, 2)
+        if len(rows) > 200:
+            ks = sorted(rows)
+            json.dump({'at': now, 'd': ks, 'c': [rows[k] for k in ks]}, open(f'{OUT}/fx.json', 'w'), separators=(',', ':'))
+            print('fx.json', len(ks), ks[-1], rows[ks[-1]])
+    elif pf: json.dump(pf, open(f'{OUT}/fx.json', 'w'), separators=(',', ':'))
+except Exception as e: print('fx 실패', e)
 
 
 # ===== 🌡️ 시장 온도·최종 판단 자료 (marks.json) — 3시간마다 새로 계산 =====
