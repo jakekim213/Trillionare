@@ -2410,7 +2410,7 @@ saveWork=function(){PWA.save();toast('✔ 이 기기에 저장했습니다')};
 {const _o=openFile;openFile=async function(f){const r=await _o(f);setTimeout(PWA.save,50);return r}}
 
 /* 🔄 새 버전 알림: GitHub에 새 계산표가 올라오면(최대 몇 분) 화면 위에 알려 주고, 누르면 캐시를 피해 새로 엶 */
-const APP_BUILD='20261211141524';
+const APP_BUILD='20261217063500';
 async function chkUpd(){try{const r=await fetch('https://raw.githubusercontent.com/jakekim213/Trillionare/main/version.txt?t='+Date.now(),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)return;const v=(await r.text()).trim();
  if(/^\d{14}$/.test(v)&&v>APP_BUILD&&!document.getElementById('updBar')){const b=document.createElement('div');b.id='updBar';b.className='noprint';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:80;background:#1f6feb;color:#fff;padding:10px 16px;border-radius:24px;box-shadow:0 4px 14px rgba(0,0,0,.25);font-weight:700;cursor:pointer;max-width:calc(100vw - 24px)';b.textContent='🔄 새 버전이 있어요 — 눌러서 바로 적용';b.onclick=()=>{try{PWA.save()}catch(e){}location.replace(location.pathname+'?v='+v)};document.body.appendChild(b)}}catch(e){}}
 setTimeout(chkUpd,1500);setInterval(chkUpd,10*60e3);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chkUpd()});
@@ -3030,17 +3030,55 @@ const DD={EV:{"1987-10-05":"**블랙 먼데이** — 10월 19일 하루 만에 �
   <details style="margin-top:6px"><summary style="cursor:pointer;font-size:13px;font-weight:700">과거 큰 하락(−20% 이상)과 회복 기간 · 바닥까지 간 사건</summary>
    <div class="tw"><table class="g" style="font-size:12.5px;margin-top:4px"><thead><tr><th style="padding:4px">시작</th><th class="n">바닥</th><th class="n">고점→바닥</th><th class="n">바닥→고점 회복</th></tr></thead><tbody>${rows}</tbody></table></div>
    <ul class="note" style="margin:6px 0 0;padding-left:18px;line-height:1.6"><li>1985년 이후 끝난 하락 중 −10% 이상 45번, −20% 이상 9번, −30% 이상 5번, −50% 이상은 닷컴·2008년 2번이에요.</li><li>닷컴 고점(2000년)을 2015년에야 되찾았기 때문에, 그 사이(2002~2015년)에 생긴 하락은 <b>2002년 바닥 이후 최고가</b> 기준으로 따로 셌어요(2008년 −53.7% 등). 2011년(미국 신용등급 강등·유럽 재정위기)은 −16.1%라 이 표(−20% 이상)에는 없어요.</li><li>−20%를 넘은 9번 중 7번은 바닥에서 1년 반 안에 고점을 되찾았지만, 2008년은 약 2년, 닷컴은 바닥에서 13년(처음 고점에서 15년)이 걸렸어요. TQQQ는 같은 하락에서 훨씬 더 깊이 빠져요(2022년 나스닥100 −36% 때 TQQQ −82%).</li><li>사건이 여러 개면 바닥을 만든 가장 직접적인 사건을 <b>굵게</b> 표시했어요.</li><li>배당을 뺀 가격 기준이에요(QQQ 화면 가격과 같은 방식).</li></ul></details></div>`}};
+/* 💱 원·달러 환율 카드 (2026-12-17 추가)
+   자료: 내장 LT_KRW(2010-01~2026-11-06, Yahoo KRW=X 일간) + 수집기 fx.json(최근 2년 일간, 6시간마다) + 받은 실시간 환율(S.fx)
+   폭락 때 환율 표(FX.CR)는 내장 자료와 나스닥100 종가로 계산(2026-12-17) */
+const FX={j:null,at:0,r:'1y',
+ CR:[['2011 미국 신용등급 강등','2011-07~08',-14.5,1053,1076,2.2],['2015~16 중국 쇼크','2015-07~16-02',-15.6,1154,1202,4.2],['2018 금리 인상','2018-08~12',-23.0,1109,1128,1.7],['2020 코로나','2020-02~03',-27.9,1190,1254,5.3],['2022 금리 급등','2021-11~22-12',-35.6,1183,1273,7.6],['2025 관세','2025-02~04',-22.9,1439,1486,3.3]],
+ async load(){if(Date.now()-FX.at<10*60e3)return;FX.at=Date.now();try{const j=await LIVE.ghJ('fx.json',8000);if(j&&j.d&&j.d.length>100){FX.j=j;FX.re()}}catch(e){}},
+ re(){const el=document.getElementById('fxCard');if(el)el.outerHTML=FX.card()},
+ ser(){const M=new Map();try{const [h,b]=LT_KRW.trim().split('\n'),[d0,v0]=h.split('=');let t=Date.parse(d0+'T00:00:00Z'),v=+v0;M.set(d0,Math.exp(v/1000));for(const x of b.split(',')){t+=(+x[0])*864e5;v+=+x.slice(1);M.set(new Date(t).toISOString().slice(0,10),Math.exp(v/1000))}}catch(e){}
+  if(FX.j)FX.j.d.forEach((d,i)=>{if(FX.j.c[i]>0)M.set(d,FX.j.c[i])});
+  let live=null;if(typeof S!=='undefined'&&S.fx&&S.fx.r>0){const d=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);live={d,r:S.fx.r,at:S.fx.at};M.set(d,S.fx.r)}
+  const D=[...M.keys()].sort();return{D,V:D.map(d=>M.get(d)),live}},
+ card(){FX.load();const {D,V,live}=FX.ser(),n=V.length;if(n<30)return '';const cur=V[n-1],prev=V[n-2],f1=x=>x.toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1});
+  const back=days=>{const t=new Date(Date.parse(D[n-1])-days*864e5).toISOString().slice(0,10);let i=n-1;while(i>0&&D[i]>t)i--;return V[i]};
+  const ytd=(()=>{const y=D[n-1].slice(0,4)+'-01-01';let i=0;while(i<n-1&&D[i]<y)i++;return V[Math.max(0,i-1)]})();
+  const chg=(a,lab)=>{const p=(cur/a-1)*100;return `<div style="flex:1;min-width:62px;text-align:center;padding:4px 2px;border-radius:6px;background:#f6f8fb"><div class="note" style="font-size:11.5px">${lab}</div><b style="color:${p>=0?'#c0392b':'#1a5fb4'}">${p>=0?'▲':'▼'}${Math.abs(p).toFixed(1)}%</b></div>`};
+  const R={'3m':92,'1y':366,'5y':1827,'10y':3653}[FX.r],t0=new Date(Date.parse(D[n-1])-R*864e5).toISOString().slice(0,10);let s0=0;while(s0<n-1&&D[s0]<t0)s0++;
+  const xs=D.slice(s0),ys=V.slice(s0),lo=Math.min(...ys),hi=Math.max(...ys),W=380,H=150,px=i=>8+i/(ys.length-1)*(W-16),py=v=>16+(hi-v)/((hi-lo)||1)*(H-36);
+  const path=ys.map((v,i)=>(i?'L':'M')+px(i).toFixed(1)+','+py(v).toFixed(1)).join('');
+  const ilo=ys.indexOf(lo),ihi=ys.indexOf(hi);
+  const t10=new Date(Date.parse(D[n-1])-3653*864e5).toISOString().slice(0,10);let a10=0;while(a10<n-1&&D[a10]<t10)a10++;const y10=V.slice(a10),m10=Math.min(...y10),M10=Math.max(...y10),avg10=y10.reduce((a,b)=>a+b,0)/y10.length,pc=y10.filter(x=>x<cur).length/y10.length*100;
+  const btn=(k,l)=>`<button onclick="FX.r='${k}';FX.re()" style="font-size:12px;padding:2px 9px;border-radius:12px;border:1px solid ${FX.r===k?'#1a5fb4':'#ccd3dd'};background:${FX.r===k?'#1a5fb4':'#fff'};color:${FX.r===k?'#fff':'#333'};cursor:pointer">${l}</button>`;
+  const dp=(cur/prev-1)*100;
+  const rows=FX.CR.map(r=>`<tr><td style="padding:4px">${r[0]}</td><td class="n neg">${r[2]}%</td><td class="n">${r[3].toLocaleString()}→${r[4].toLocaleString()}</td><td class="n pos">+${r[5]}%</td></tr>`).join('');
+  return `<div class="card" id="fxCard" style="padding:12px 14px">
+  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><b>💱 원·달러 환율</b><span class="note">${live?'실시간 '+esc(String(live.at||'')):esc(D[n-1])+' 종가'} · Yahoo 국제 시세(24시간)라 서울 종가와 몇 원 다를 수 있어요</span></div>
+  <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:2px"><span style="font-size:30px;font-weight:800">${f1(cur)}원</span><span style="font-weight:700;color:${dp>=0?'#c0392b':'#1a5fb4'}">${dp>=0?'▲':'▼'} ${f1(Math.abs(cur-prev))}원 (${dp>=0?'+':''}${dp.toFixed(2)}%)</span><span class="note">전날 대비</span></div>
+  <div style="display:flex;gap:5px;margin:8px 0;flex-wrap:wrap">${chg(back(7),'1주')}${chg(back(30),'1개월')}${chg(back(91),'3개월')}${chg(ytd,'올해')}${chg(back(365),'1년')}</div>
+  <div style="display:flex;gap:6px;margin:4px 0">${btn('3m','3개월')}${btn('1y','1년')}${btn('5y','5년')}${btn('10y','10년')}</div>
+  <svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;background:#fbfcfe;border-radius:8px" role="img" aria-label="환율 추이">
+   <path d="${path}" fill="none" stroke="#1a5fb4" stroke-width="2"/>
+   <circle cx="${px(ilo)}" cy="${py(lo)}" r="3.5" fill="#1a5fb4"/><text x="${px(ilo)}" text-anchor="${px(ilo)>W*0.6?'end':px(ilo)<W*0.4?'start':'middle'}" y="${Math.min(H-4,py(lo)+15)}" font-size="11.5" fill="#1a5fb4">최저 ${Math.round(lo).toLocaleString()} (${xs[ilo].slice(2).replace(/-/g,'.')})</text>
+   <circle cx="${px(ihi)}" cy="${py(hi)}" r="3.5" fill="#c0392b"/><text x="${px(ihi)}" text-anchor="${px(ihi)>W*0.6?'end':px(ihi)<W*0.4?'start':'middle'}" y="${Math.max(11,py(hi)-6)}" font-size="11.5" fill="#c0392b">최고 ${Math.round(hi).toLocaleString()} (${xs[ihi].slice(2).replace(/-/g,'.')})</text>
+   <circle cx="${px(ys.length-1)}" cy="${py(cur)}" r="4" fill="#17202e"/></svg>
+  <div style="font-size:13.5px;margin-top:8px;line-height:1.6">📏 최근 10년(${Math.round(m10).toLocaleString()}~${Math.round(M10).toLocaleString()}원) 중 <b>${Math.round(pc)}%</b> 위치 · 10년 평균 ${Math.round(avg10).toLocaleString()}원보다 <b>${f1(Math.abs(cur-avg10))}원 ${cur>=avg10?'높아요(달러가 비싼 편)':'낮아요(달러가 싼 편)'}</b></div>
+  <div class="note" style="line-height:1.6;margin-top:4px">💡 TQQQ를 원화로 보면 <b>달러 수익 × 환율 변화</b>예요. 환율이 1% 오르면 원화 평가액도 1% 오르고, 내리면 그만큼 줄어요.</div>
+  <details style="margin-top:6px"><summary style="cursor:pointer;font-size:13px;font-weight:700">🛟 나스닥이 폭락할 때 환율은? — 6번 모두 올랐어요</summary>
+   <div class="tw"><table class="g" style="font-size:12.5px;margin-top:4px"><thead><tr><th style="padding:4px">하락</th><th class="n">나스닥100</th><th class="n">환율</th><th class="n">환율 변화</th></tr></thead><tbody>${rows}</tbody></table></div>
+   <ul class="note" style="margin:6px 0 0;padding-left:18px;line-height:1.6"><li>위기 때는 안전한 달러로 돈이 몰려 환율이 올라요. 그래서 원화로 보면 하락이 <b>1.7~7.6%p 덜</b> 아팠어요(2022년: 달러로 −35.6% → 원화로 −30.7%).</li><li>2010~2026년 나스닥100과 환율의 월간 상관은 −0.36이에요(주가가 빠질 때 환율이 오르는 경향, 하지만 약한 편).</li><li>다만 TQQQ는 같은 하락에서 3배 가까이 빠져서, 환율 쿠션(몇 %)으로는 거의 못 막아요. 반대로 주가가 오르며 환율이 내리면 원화 수익이 줄어요.</li></ul></details></div>`}};
 /* 🧹 2026-12-01 정리: 첫 화면 = ① 🎯 최종 판정(매매 판단) → ② 지금 시세 → ③ TQQQ 속 종목 → ④ 10만 달러 성장 차트 → ⑤ 참고(접힘: 막스 평가·뉴스 분위기)
    송팀장·폭락 경보 개별 카드는 계산(SONG.calc·CRASH.calc)만 쓰고 화면에서는 뺌 — 상태와 다음 조건은 최종 판정 표에 모두 있음 */
 APP.views.home=function(){const t=f=>{try{return f()||''}catch(e){return ''}};
  const ref=t(()=>typeof MARKS!=='undefined'&&MARKS.dec?MARKS.dec():'')+t(()=>MK2.card())+t(()=>NEWS.card());
- return t(()=>DD.card())+t(()=>FINAL.card())+t(()=>LIVE.tick())+t(()=>CMP.card())+t(()=>LT.chartSec())
+ return t(()=>DD.card())+t(()=>FINAL.card())+t(()=>LIVE.tick())+t(()=>FX.card())+t(()=>CMP.card())+t(()=>LT.chartSec())
   +(ref?`<details class="card" style="padding:10px 14px"><summary style="cursor:pointer;font-weight:700">📚 참고 — 하워드 막스 평가 · 뉴스 분위기 <span class="note" style="font-weight:400">(최종 판정 계산에는 안 쓰임 · 눌러서 펴기)</span></summary><div style="margin-top:10px">${ref}</div></details>`:'')};
 boot();PWA.load();LIVE.refresh();LIVE.auto();
 {const _r=render;render=function(){_r();if(!DIRTY){const b=document.getElementById('stBadge');if(b&&!/저장됨/.test(b.textContent)){b.className='badge final';b.textContent='✔ 이 기기에 저장됨'}}}}
 
 /* 🔄 새 버전 알림 (PC용 파일 전용 — 아이폰 앱·아티팩트는 따로 처리) : GitHub의 version.txt가 이 파일보다 새로우면 위에 알림 · 누르면 새 파일 내려받기 */
-const FILE_BUILD='20261211141524';
+const FILE_BUILD='20261217063500';
 async function chkFileUpd(){if(typeof PWA!=='undefined'||typeof ART!=='undefined')return;try{const r=await fetch('https://raw.githubusercontent.com/jakekim213/Trillionare/main/version.txt?t='+Date.now(),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)return;const v=(await r.text()).trim();if(!/^\d{14}$/.test(v)||v<=FILE_BUILD||document.getElementById('fUpd'))return;
  const d=v.slice(0,4)+'-'+v.slice(4,6)+'-'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12),bs='border:0;border-radius:8px;padding:5px 10px;margin-left:6px;font:inherit;font-weight:700;cursor:pointer';
  const b=document.createElement('div');b.id='fUpd';b.className='noprint';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:90;background:#1f6feb;color:#fff;padding:10px 14px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:calc(100vw - 24px);font-size:14px;line-height:1.5';
