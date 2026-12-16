@@ -3046,6 +3046,17 @@ const FX={j:null,at:0,r:'1y',open:false,
    <circle cx="${px(ys.length-1)}" cy="${py(cur)}" r="4" fill="#17202e"/></svg>
   <div style="font-size:13.5px;margin-top:8px;line-height:1.6">📏 최근 10년(${Math.round(m10).toLocaleString()}~${Math.round(M10).toLocaleString()}원) 중 <b>${Math.round(pc)}%</b> 위치 · 10년 평균 ${Math.round(avg10).toLocaleString()}원보다 <b>${f1(Math.abs(cur-avg10))}원 ${cur>=avg10?'높아요(달러가 비싼 편)':'낮아요(달러가 싼 편)'}</b></div>
   <div class="note" style="line-height:1.6;margin-top:4px">💡 TQQQ를 원화로 보면 <b>달러 수익 × 환율 변화</b>예요. 환율이 1% 오르면 원화 평가액도 1% 오르고, 내리면 그만큼 줄어요.</div>
+  <details style="margin-top:6px"><summary style="cursor:pointer;font-size:13px;font-weight:700">📘 환율이 오르고 내리는 뜻 — 주식 투자자에게</summary>
+   <div style="font-size:13px;line-height:1.6;margin-top:6px">환율 ${Math.round(cur).toLocaleString()}원 = <b>1달러를 사려면 ${Math.round(cur).toLocaleString()}원이 필요</b>하다는 뜻이에요. 환율이 오르면 달러가 비싸지고(원화 가치 ↓), 내리면 달러가 싸져요(원화 가치 ↑).</div>
+   <div class="tw"><table class="g" style="font-size:12.5px;margin-top:6px;table-layout:fixed;width:100%"><thead><tr><th style="padding:4px;width:50%;color:#c0392b">▲ 환율 오름<br><span class="note" style="font-weight:400">달러 강세 · 원화 약세</span></th><th style="padding:4px;width:50%;color:#1a5fb4">▼ 환율 내림<br><span class="note" style="font-weight:400">달러 약세 · 원화 강세</span></th></tr></thead><tbody>
+    <tr><td colspan="2" style="padding:6px 4px 0;border-bottom:none;font-weight:700;background:#f6f8fb">갖고 있는 TQQQ</td></tr><tr><td style="padding:4px;white-space:normal">주가가 그대로여도 <b>원화 평가액이 늘어요</b></td><td style="padding:4px;white-space:normal">주가가 그대로여도 <b>원화 평가액이 줄어요</b></td></tr>
+    <tr><td colspan="2" style="padding:6px 4px 0;border-bottom:none;font-weight:700;background:#f6f8fb">새로 살 때</td></tr><tr><td style="padding:4px;white-space:normal">달러를 비싸게 바꿔서, 같은 원화로 <b>주식을 덜</b> 사요</td><td style="padding:4px;white-space:normal">달러를 싸게 바꿔서, 같은 원화로 <b>주식을 더</b> 사요</td></tr>
+    <tr><td colspan="2" style="padding:6px 4px 0;border-bottom:none;font-weight:700;background:#f6f8fb">세금</td></tr><tr><td style="padding:4px;white-space:normal">양도세는 <b>원화로</b> 계산해서, 환율로 번 돈(환차익)에도 22%가 붙어요</td><td style="padding:4px;white-space:normal">환율로 잃은 만큼(환차손) 원화 차익이 줄어 세금도 줄어요</td></tr>
+    <tr><td colspan="2" style="padding:6px 4px 0;border-bottom:none;font-weight:700;background:#f6f8fb">시장 분위기</td></tr><tr><td style="padding:4px;white-space:normal">겁이 나면 세계 돈이 안전한 달러로 몰려요 → <b>미국 주식이 빠질 때 자주 같이</b> 와요</td><td style="padding:4px;white-space:normal">위험을 즐기는 분위기 · 돈이 미국 밖으로도 흘러요</td></tr>
+    <tr><td colspan="2" style="padding:6px 4px 0;border-bottom:none;font-weight:700;background:#f6f8fb">한국 주식</td></tr><tr><td style="padding:4px;white-space:normal">외국인은 원화 자산에서 환손실 → <b>외국인 매도</b> 압력</td><td style="padding:4px;white-space:normal">외국인에게 원화 자산이 유리 → 외국인 매수 유인</td></tr></tbody></table></div>
+   <ul class="note" style="margin:6px 0 0;padding-left:18px;line-height:1.6">
+    <li><b>지금 내 돈으로는</b>: 올해 환율이 ${(()=>{const p=(cur/ytd-1)*100;return (p>=0?'▲':'▼')+Math.abs(p).toFixed(1)+'%'})()} 움직여서, 같은 달러 수익이라도 원화로는 그만큼 ${cur>=ytd?'더 벌었어요':'덜 벌었어요'}.</li>
+    <li><b>TQQQ 투자자에게 핵심</b>: 환율은 폭락 때 조금 받쳐 주는 <b>작은 쿠션</b>이에요(아래 표). 하지만 TQQQ 하락 폭에 비하면 작아서, 환율을 보고 사고팔 이유는 되지 않아요. 적립식이라면 환율이 높을 땐 조금씩, 낮을 땐 계획대로 꾸준히 사는 쪽이 평균 환율을 낮춰 줘요.</li></ul></details>
   <details style="margin-top:6px"><summary style="cursor:pointer;font-size:13px;font-weight:700">🛟 나스닥이 폭락할 때 환율은? — 6번 모두 올랐어요</summary>
    <div class="tw"><table class="g" style="font-size:12.5px;margin-top:4px"><thead><tr><th style="padding:4px">하락</th><th class="n">나스닥100</th><th class="n">환율</th><th class="n">환율 변화</th></tr></thead><tbody>${rows}</tbody></table></div>
    <ul class="note" style="margin:6px 0 0;padding-left:18px;line-height:1.6"><li>위기 때는 안전한 달러로 돈이 몰려 환율이 올라요. 그래서 원화로 보면 하락이 <b>1.7~7.6%p 덜</b> 아팠어요(2022년: 달러로 −35.6% → 원화로 −30.7%).</li><li>2010~2026년 나스닥100과 환율의 월간 상관은 −0.36이에요(주가가 빠질 때 환율이 오르는 경향, 하지만 약한 편).</li><li>다만 TQQQ는 같은 하락에서 3배 가까이 빠져서, 환율 쿠션(몇 %)으로는 거의 못 막아요. 반대로 주가가 오르며 환율이 내리면 원화 수익이 줄어요.</li></ul></details></details>`}};
@@ -3058,7 +3069,7 @@ APP.views.home=function(){const t=f=>{try{return f()||''}catch(e){return ''}};
 boot();LIVE.refresh();LIVE.auto();
 
 /* 🔄 새 버전 알림 (PC용 파일 전용 — 아이폰 앱·아티팩트는 따로 처리) : GitHub의 version.txt가 이 파일보다 새로우면 위에 알림 · 누르면 새 파일 내려받기 */
-const FILE_BUILD='20261217064334';
+const FILE_BUILD='20261217065024';
 async function chkFileUpd(){if(typeof PWA!=='undefined'||typeof ART!=='undefined')return;try{const r=await fetch('https://raw.githubusercontent.com/jakekim213/Trillionare/main/version.txt?t='+Date.now(),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)return;const v=(await r.text()).trim();if(!/^\d{14}$/.test(v)||v<=FILE_BUILD||document.getElementById('fUpd'))return;
  const d=v.slice(0,4)+'-'+v.slice(4,6)+'-'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12),bs='border:0;border-radius:8px;padding:5px 10px;margin-left:6px;font:inherit;font-weight:700;cursor:pointer';
  const b=document.createElement('div');b.id='fUpd';b.className='noprint';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:90;background:#1f6feb;color:#fff;padding:10px 14px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:calc(100vw - 24px);font-size:14px;line-height:1.5';
