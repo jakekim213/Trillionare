@@ -2174,12 +2174,12 @@ const LIVE={st:'idle',err:null,at:null,tab:null,lastDate:null,intraday:false,
  /* 시세판: 나스닥 종합·나스닥100·S&P500·금·비트코인 — 마지막 값과 전날 종가 대비 */
  quotes(J){if(LIVE.qT&&Date.now()-LIVE.qT<6*3600e3)return;const q={};let T=0;['^IXIC','^NDX','NQ=F','^GSPC','ES=F','GC=F','BTC-USD'].forEach(s=>{const o=J[s];if(o&&o.timestamp&&o.timestamp.length)T=Math.max(T,o.timestamp[o.timestamp.length-1]*1000)});if(T)LIVE.qD=T;['^IXIC','^NDX','NQ=F','^GSPC','ES=F','GC=F','BTC-USD'].forEach(s=>{const o=J[s];if(!o||!o.close)return;const c=o.close.filter(x=>x!=null&&isFinite(x));if(c.length<2)return;const p=c[c.length-1],pv=o.chartPreviousClose&&c.length===1?o.chartPreviousClose:c[c.length-2];q[s]={p,ch:p/pv-1}});if(Object.keys(q).length){LIVE.Q=q;try{localStorage.setItem('laoer_q_v1',JSON.stringify({q,at:Date.now(),qD:LIVE.qD,fx:S.fx&&S.fx.r}))}catch(e){}}},
  /* 시세판 '지금 값': 하루치 5분 종가의 마지막 점 ÷ 직전 거래일 정산가 — 1분마다 (일봉 자료는 선물·금의 방금 끝난 날 봉이 빠져 등락률이 틀어질 때가 있음) */
- QF:['^IXIC','^NDX','NQ=F','^GSPC','ES=F','GC=F','BTC-USD'],
- qset(F,via){const q={};let T=0;for(const s in F){const o=F[s];if(o&&o.p&&o.pc){q[s]={p:o.p,ch:o.p/o.pc-1,t:o.t*1000};T=Math.max(T,o.t*1000)}}if(!T)return false;
+ QF:['^IXIC','^NDX','NQ=F','^GSPC','ES=F','GC=F','BTC-USD','KRW=X'],
+ qset(F,via){/* 💱 환율도 1분마다: 받은 값에 KRW=X가 있으면 환율 카드만 바로 다시 그림 (2026-12-17) */try{const k=F&&F['KRW=X'];if(k&&k.p>500&&k.p<3000){S.fx={r:k.p,at:nowTs()};if(typeof FX!=='undefined')FX.re()}}catch(e){}const q={};let T=0;for(const s in F){const o=F[s];if(o&&o.p&&o.pc){q[s]={p:o.p,ch:o.p/o.pc-1,t:o.t*1000};T=Math.max(T,o.t*1000)}}if(!T)return false;
   if(LIVE.qT&&T<LIVE.qT)return false;LIVE.Q=Object.assign({},LIVE.Q,q);LIVE.qT=T;LIVE.qVia=via;LIVE.qGot=Date.now();
   try{localStorage.setItem('laoer_q_v1',JSON.stringify({q:LIVE.Q,at:Date.now(),qT:T,via,fx:S.fx&&S.fx.r}))}catch(e){}try{render()}catch(e){}return true},
  /* CNBC 시세 주소: 중계 없이 브라우저에서 바로 받을 수 있음(CORS 허용) · 지수·선물·금·비트코인·미국 주식(장 전·장 뒤 거래 포함) */
- CN:{'^IXIC':'.IXIC','^NDX':'.NDX','NQ=F':'@ND.1','^GSPC':'.SPX','ES=F':'@SP.1','GC=F':'@GC.1','BTC-USD':'BTC.CM=','^VXN':'.VXN','^VIX':'.VIX'},
+ CN:{'^IXIC':'.IXIC','^NDX':'.NDX','NQ=F':'@ND.1','^GSPC':'.SPX','ES=F':'@SP.1','GC=F':'@GC.1','BTC-USD':'BTC.CM=','KRW=X':'KRW=','^VXN':'.VXN','^VIX':'.VIX'},
  async cnbc(syms,ms){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms||10000);try{
   const r=await fetch('https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols='+syms.map(encodeURIComponent).join('%7C')+'&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1',{signal:ac.signal,credentials:'omit',referrerPolicy:'no-referrer'});
   if(!r.ok)throw new Error('HTTP '+r.status);const J=await r.json(),L=(J&&J.FormattedQuoteResult&&J.FormattedQuoteResult.FormattedQuote)||[],num=s=>s==null?NaN:parseFloat(String(s).replace(/[,%]/g,'')),
@@ -3058,7 +3058,7 @@ APP.views.home=function(){const t=f=>{try{return f()||''}catch(e){return ''}};
 boot();LIVE.refresh();LIVE.auto();
 
 /* 🔄 새 버전 알림 (PC용 파일 전용 — 아이폰 앱·아티팩트는 따로 처리) : GitHub의 version.txt가 이 파일보다 새로우면 위에 알림 · 누르면 새 파일 내려받기 */
-const FILE_BUILD='20261217064036';
+const FILE_BUILD='20261217064334';
 async function chkFileUpd(){if(typeof PWA!=='undefined'||typeof ART!=='undefined')return;try{const r=await fetch('https://raw.githubusercontent.com/jakekim213/Trillionare/main/version.txt?t='+Date.now(),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)return;const v=(await r.text()).trim();if(!/^\d{14}$/.test(v)||v<=FILE_BUILD||document.getElementById('fUpd'))return;
  const d=v.slice(0,4)+'-'+v.slice(4,6)+'-'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12),bs='border:0;border-radius:8px;padding:5px 10px;margin-left:6px;font:inherit;font-weight:700;cursor:pointer';
  const b=document.createElement('div');b.id='fUpd';b.className='noprint';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:90;background:#1f6feb;color:#fff;padding:10px 14px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:calc(100vw - 24px);font-size:14px;line-height:1.5';
