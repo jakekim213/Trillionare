@@ -3012,7 +3012,7 @@ const DD={EV:{"1987-10-05":"**블랙 먼데이** — 10월 19일 하루 만에 �
 /* 💱 원·달러 환율 카드 (2026-12-17 추가)
    자료: 내장 LT_KRW(2010-01~2026-11-06, Yahoo KRW=X 일간) + 수집기 fx.json(최근 2년 일간, 6시간마다) + 받은 실시간 환율(S.fx)
    폭락 때 환율 표(FX.CR)는 내장 자료와 나스닥100 종가로 계산(2026-12-17) */
-const FX={j:null,at:0,r:'1y',
+const FX={j:null,at:0,r:'1y',open:false,
  CR:[['2011 미국 신용등급 강등','2011-07~08',-14.5,1053,1076,2.2],['2015~16 중국 쇼크','2015-07~16-02',-15.6,1154,1202,4.2],['2018 금리 인상','2018-08~12',-23.0,1109,1128,1.7],['2020 코로나','2020-02~03',-27.9,1190,1254,5.3],['2022 금리 급등','2021-11~22-12',-35.6,1183,1273,7.6],['2025 관세','2025-02~04',-22.9,1439,1486,3.3]],
  async load(){if(Date.now()-FX.at<10*60e3)return;FX.at=Date.now();try{const j=await LIVE.ghJ('fx.json',8000);if(j&&j.d&&j.d.length>100){FX.j=j;FX.re()}}catch(e){}},
  re(){const el=document.getElementById('fxCard');if(el)el.outerHTML=FX.card()},
@@ -3032,8 +3032,10 @@ const FX={j:null,at:0,r:'1y',
   const btn=(k,l)=>`<button onclick="FX.r='${k}';FX.re()" style="font-size:12px;padding:2px 9px;border-radius:12px;border:1px solid ${FX.r===k?'#1a5fb4':'#ccd3dd'};background:${FX.r===k?'#1a5fb4':'#fff'};color:${FX.r===k?'#fff':'#333'};cursor:pointer">${l}</button>`;
   const dp=(cur/prev-1)*100;
   const rows=FX.CR.map(r=>`<tr><td style="padding:4px">${r[0]}</td><td class="n neg">${r[2]}%</td><td class="n">${r[3].toLocaleString()}→${r[4].toLocaleString()}</td><td class="n pos">+${r[5]}%</td></tr>`).join('');
-  return `<div class="card" id="fxCard" style="padding:12px 14px">
-  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><b>💱 원·달러 환율</b><span class="note">${live?'실시간 '+esc(String(live.at||'')):esc(D[n-1])+' 종가'} · Yahoo 국제 시세(24시간)라 서울 종가와 몇 원 다를 수 있어요</span></div>
+  const y1=(cur/back(365)-1)*100;
+  return `<details class="card" id="fxCard" style="padding:10px 14px"${FX.open?' open':''} ontoggle="FX.open=this.open">
+  <summary style="cursor:pointer;font-weight:700">💱 원·달러 환율 <b>${f1(cur)}원</b> <span style="font-weight:600;color:${dp>=0?'#c0392b':'#1a5fb4'}">${dp>=0?'▲':'▼'}${f1(Math.abs(cur-prev))}</span> <span class="note" style="font-weight:400">· 1년 ${y1>=0?'▲':'▼'}${Math.abs(y1).toFixed(1)}% · 눌러서 펴기</span></summary>
+  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:8px"><b>💱 원·달러 환율</b><span class="note">${live?'실시간 '+esc(String(live.at||'')):esc(D[n-1])+' 종가'} · Yahoo 국제 시세(24시간)라 서울 종가와 몇 원 다를 수 있어요</span></div>
   <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:2px"><span style="font-size:30px;font-weight:800">${f1(cur)}원</span><span style="font-weight:700;color:${dp>=0?'#c0392b':'#1a5fb4'}">${dp>=0?'▲':'▼'} ${f1(Math.abs(cur-prev))}원 (${dp>=0?'+':''}${dp.toFixed(2)}%)</span><span class="note">전날 대비</span></div>
   <div style="display:flex;gap:5px;margin:8px 0;flex-wrap:wrap">${chg(back(7),'1주')}${chg(back(30),'1개월')}${chg(back(91),'3개월')}${chg(ytd,'올해')}${chg(back(365),'1년')}</div>
   <div style="display:flex;gap:6px;margin:4px 0">${btn('3m','3개월')}${btn('1y','1년')}${btn('5y','5년')}${btn('10y','10년')}</div>
@@ -3046,7 +3048,7 @@ const FX={j:null,at:0,r:'1y',
   <div class="note" style="line-height:1.6;margin-top:4px">💡 TQQQ를 원화로 보면 <b>달러 수익 × 환율 변화</b>예요. 환율이 1% 오르면 원화 평가액도 1% 오르고, 내리면 그만큼 줄어요.</div>
   <details style="margin-top:6px"><summary style="cursor:pointer;font-size:13px;font-weight:700">🛟 나스닥이 폭락할 때 환율은? — 6번 모두 올랐어요</summary>
    <div class="tw"><table class="g" style="font-size:12.5px;margin-top:4px"><thead><tr><th style="padding:4px">하락</th><th class="n">나스닥100</th><th class="n">환율</th><th class="n">환율 변화</th></tr></thead><tbody>${rows}</tbody></table></div>
-   <ul class="note" style="margin:6px 0 0;padding-left:18px;line-height:1.6"><li>위기 때는 안전한 달러로 돈이 몰려 환율이 올라요. 그래서 원화로 보면 하락이 <b>1.7~7.6%p 덜</b> 아팠어요(2022년: 달러로 −35.6% → 원화로 −30.7%).</li><li>2010~2026년 나스닥100과 환율의 월간 상관은 −0.36이에요(주가가 빠질 때 환율이 오르는 경향, 하지만 약한 편).</li><li>다만 TQQQ는 같은 하락에서 3배 가까이 빠져서, 환율 쿠션(몇 %)으로는 거의 못 막아요. 반대로 주가가 오르며 환율이 내리면 원화 수익이 줄어요.</li></ul></details></div>`}};
+   <ul class="note" style="margin:6px 0 0;padding-left:18px;line-height:1.6"><li>위기 때는 안전한 달러로 돈이 몰려 환율이 올라요. 그래서 원화로 보면 하락이 <b>1.7~7.6%p 덜</b> 아팠어요(2022년: 달러로 −35.6% → 원화로 −30.7%).</li><li>2010~2026년 나스닥100과 환율의 월간 상관은 −0.36이에요(주가가 빠질 때 환율이 오르는 경향, 하지만 약한 편).</li><li>다만 TQQQ는 같은 하락에서 3배 가까이 빠져서, 환율 쿠션(몇 %)으로는 거의 못 막아요. 반대로 주가가 오르며 환율이 내리면 원화 수익이 줄어요.</li></ul></details></details>`}};
 /* 🧹 2026-12-01 정리: 첫 화면 = ① 🎯 최종 판정(매매 판단) → ② 지금 시세 → ③ TQQQ 속 종목 → ④ 10만 달러 성장 차트 → ⑤ 참고(접힘: 막스 평가·뉴스 분위기)
    송팀장·폭락 경보 개별 카드는 계산(SONG.calc·CRASH.calc)만 쓰고 화면에서는 뺌 — 상태와 다음 조건은 최종 판정 표에 모두 있음 */
 APP.views.home=function(){const t=f=>{try{return f()||''}catch(e){return ''}};
@@ -3056,7 +3058,7 @@ APP.views.home=function(){const t=f=>{try{return f()||''}catch(e){return ''}};
 boot();LIVE.refresh();LIVE.auto();
 
 /* 🔄 새 버전 알림 (PC용 파일 전용 — 아이폰 앱·아티팩트는 따로 처리) : GitHub의 version.txt가 이 파일보다 새로우면 위에 알림 · 누르면 새 파일 내려받기 */
-const FILE_BUILD='20261217063500';
+const FILE_BUILD='20261217064036';
 async function chkFileUpd(){if(typeof PWA!=='undefined'||typeof ART!=='undefined')return;try{const r=await fetch('https://raw.githubusercontent.com/jakekim213/Trillionare/main/version.txt?t='+Date.now(),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)return;const v=(await r.text()).trim();if(!/^\d{14}$/.test(v)||v<=FILE_BUILD||document.getElementById('fUpd'))return;
  const d=v.slice(0,4)+'-'+v.slice(4,6)+'-'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12),bs='border:0;border-radius:8px;padding:5px 10px;margin-left:6px;font:inherit;font-weight:700;cursor:pointer';
  const b=document.createElement('div');b.id='fUpd';b.className='noprint';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:90;background:#1f6feb;color:#fff;padding:10px 14px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:calc(100vw - 24px);font-size:14px;line-height:1.5';
