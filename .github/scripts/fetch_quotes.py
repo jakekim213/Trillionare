@@ -215,8 +215,9 @@ try:
     pf = {}
     try: pf = json.load(open('prev_fx.json'))
     except Exception: pass
-    if now - pf.get('at', 0) > 6 * 3600 or not pf.get('d'):
-        o = spark(['KRW=X'], '2y', '1d').get('KRW=X') or {}
+    if now - pf.get('at', 0) > 6 * 3600 or not pf.get('d') or not pf.get('tn'):
+        SP = spark(['KRW=X', '^TNX'], '2y', '1d')
+        o = SP.get('KRW=X') or {}
         ts, cs = o.get('timestamp') or [], o.get('close') or []
         import datetime as _dt
         rows = {}
@@ -224,7 +225,12 @@ try:
             if c: rows[(_dt.datetime.utcfromtimestamp(t) + _dt.timedelta(hours=9)).strftime('%Y-%m-%d')] = round(c, 2)
         if len(rows) > 200:
             ks = sorted(rows)
-            json.dump({'at': now, 'd': ks, 'c': [rows[k] for k in ks]}, open(f'{OUT}/fx.json', 'w'), separators=(',', ':'))
+            # 미국 10년 국채 금리(^TNX, %) 일간 — '이번 하락의 성격(금리/공포)' 설명용 (2026-12-17)
+            tn = {}
+            o2 = SP.get('^TNX') or {}
+            for t, c in zip(o2.get('timestamp') or [], o2.get('close') or []):
+                if c: tn[(_dt.datetime.utcfromtimestamp(t) - _dt.timedelta(hours=5)).strftime('%Y-%m-%d')] = round(c, 3)
+            json.dump({'at': now, 'd': ks, 'c': [rows[k] for k in ks], 'tn': [[k, tn[k]] for k in sorted(tn)]}, open(f'{OUT}/fx.json', 'w'), separators=(',', ':'))
             print('fx.json', len(ks), ks[-1], rows[ks[-1]])
     elif pf: json.dump(pf, open(f'{OUT}/fx.json', 'w'), separators=(',', ':'))
 except Exception as e: print('fx 실패', e)
