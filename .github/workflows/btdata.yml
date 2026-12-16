@@ -20,7 +20,7 @@ jobs:
           import json,urllib.request,urllib.parse,time
           UA={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130.0 Safari/537.36','Accept':'application/json'}
           R={}
-          for s in ['^NDXE','QQEW','QQQE','^NDX','QQQ','RSP','^GSPC','^SPXEW']:
+          for s in ['^NDXE','QQEW','QQQE','^NDX','QQQ','RSP','^GSPC','^SPXEW','KRW=X']:
             for host in ('query1','query2'):
               try:
                 u=f'https://{host}.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(s,safe="")}?period1=0&period2={int(time.time())}&interval=1d'
@@ -29,6 +29,11 @@ jobs:
                 R[s]={'t':J['timestamp'],'c':q,'a':a};print(s,len(q));break
               except Exception as e:print('fail',s,host,e);time.sleep(3)
           json.dump(R,open('bt.json','w'),separators=(',',':'))
+          # FRED 원·달러(DEXKOUS, 1981~) — 환율 고점 vs 주가 바닥 검증용 (2026-12-17)
+          try:
+            t=urllib.request.urlopen(urllib.request.Request('https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXKOUS',headers={'User-Agent':UA['User-Agent']}),timeout=60).read().decode()
+            open('dexkous.csv','w').write(t);print('DEXKOUS',len(t.splitlines()))
+          except Exception as e:print('fred 실패',e)
           # 지금 TQQQ 구성종목 101개 일간 종가 전체 (속사정 과거 재구성용 — 지금 남아 있는 종목만이라 생존 편향 있음)
           import subprocess
           try:
