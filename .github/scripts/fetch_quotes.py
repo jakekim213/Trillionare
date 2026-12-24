@@ -236,6 +236,20 @@ try:
 except Exception as e: print('fx 실패', e)
 
 
+# ===== 🔺 TRIPOD 규칙 판정(비교용) → tp.json (2026-12-24 추가) — 3시간마다 새로 계산, 실패하면 이전 것 유지 =====
+try:
+    pt = {}
+    try: pt = json.load(open('prev_tp.json'))
+    except Exception: pass
+    if pt.get('v') != 1 or now - pt.get('at', 0) > 3 * 3600:
+        try:
+            import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import tripod
+            pt = tripod.build(get, now); print('tp.json', pt['end'], pt['H'][-1], pt['i'])
+        except Exception as e: print('tp 새로 계산 실패', e)
+    if pt.get('v') == 1: json.dump(pt, open(f'{OUT}/tp.json', 'w'), separators=(',', ':'))
+except Exception as e: print('tp 실패', e)
+
 # ===== 🌡️ 시장 온도·최종 판단 자료 (marks.json) — 3시간마다 새로 계산 =====
 try:
     import marks_calc
