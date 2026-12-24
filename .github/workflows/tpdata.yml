@@ -1,0 +1,43 @@
+name: TRIPOD 비교용 과거 자료 받기 (push 때 1번)
+on:
+  push:
+    paths: ['.github/workflows/tpdata.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - run: |
+          mkdir out && cd out
+          python3 - <<'PY'
+          import json,urllib.request,urllib.parse,time,subprocess
+          UA={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130.0 Safari/537.36'}
+          R={}
+          for s in ['^NDX','^GSPC','^SP500TR','^VIX','^TNX','^IRX','QQQ','SPY','TQQQ','UPRO','QLD','SSO','SGOV','BIL']:
+            for host in ('query1','query2'):
+              try:
+                u=f'https://{host}.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(s,safe="")}?period1=-157766400&period2={int(time.time())}&interval=1d'
+                J=json.load(urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=60))['chart']['result'][0]
+                R[s]={'t':J['timestamp'],'c':J['indicators']['quote'][0]['close'],'a':(J['indicators'].get('adjclose') or [{}])[0].get('adjclose')};print(s,len(J['timestamp']));break
+              except Exception as e:print('fail',s,host,e);time.sleep(3)
+          json.dump(R,open('y.json','w'),separators=(',',':'))
+          for s in ['DGS10','DGS2','DGS3MO','DTB3','DBAA','BAA10Y','BAA']:
+            for extra in ([],['--http1.1'],['-A','curl/8.5.0'],['--http1.1','-A',UA['User-Agent']]):
+              r=subprocess.run(['curl','-sSL','-m','40',*extra,f'https://fred.stlouisfed.org/graph/fredgraph.csv?id={s}'],capture_output=True,text=True)
+              ok=len(r.stdout.splitlines())>300 and 'DATE' in r.stdout[:60].upper()
+              print(s,extra,ok,r.returncode,r.stderr[:120])
+              if ok:open(s+'.csv','w').write(r.stdout);break
+          T=[]
+          for y in range(1990,2027):
+            u=f'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/{y}/all?type=daily_treasury_yield_curve&field_tdr_date_value={y}&page&_format=csv'
+            r=subprocess.run(['curl','-sSL','-m','40','-A',UA['User-Agent'],u],capture_output=True,text=True);n=len(r.stdout.splitlines())
+            if n>100 and 'Date' in r.stdout[:20]:T.append(r.stdout)
+            else:print('treasury',y,n,r.stderr[:80])
+          json.dump(T,open('tsy.json','w'))
+          PY
+          ls -la
+          git init -q -b tpdata && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm tpdata && git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" tpdata
