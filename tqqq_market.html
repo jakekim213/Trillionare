@@ -2754,7 +2754,7 @@ const TP={j:null,at:0,COL:'#d6336c',op:{},
   ${TP.det('hist','🗓️ 최근 단계 변화',`<div class="tw"><table class="g" style="font-size:13px;width:100%"><thead><tr><th style="padding:5px 4px">판정일 (미국)</th><th class="n">단계</th><th class="n">${TP.md()==='t'?'TQQQ·SGOV':'TQQQ·UPRO·SGOV'}</th></tr></thead><tbody>${J.H.slice(-10).reverse().map(h=>{const w=TP.W[h[1]],q=TP.NM[h[1]];return `<tr><td style="padding:5px 4px">${h[0]}</td><td class="n">${pill(q[0]+' '+q[1],q[2])}</td><td class="n">${Math.round(w[0]*100)}·${TP.md()==='t'?'':Math.round(w[1]*100)+'·'}${Math.round((1-w[0]-w[1])*100)}</td></tr>`}).join('')}</tbody></table></div><div class="note" style="margin-top:4px">2.0 규칙을 과거에 그대로 적용한 결과예요. 매매는 판정 다음 거래일 종가에 해요.</div>`)}
   ${TP.det('rule','📘 TRIPOD 규칙 한눈에',`<div class="tw"><table class="g" style="font-size:12.5px;width:100%"><thead><tr><th style="padding:5px 4px">선 하나의 판정</th><th class="n">배수</th></tr></thead><tbody>${[['선 위 · 공포 28 아래 · 낙폭 15% 안','3배'],['선 위 · 공포 28 이상 또는 낙폭 15% 넘음','1.5배'],['선 아래 · 경보 모두 꺼짐 · 공포 18 아래','3배'],['선 아래 · 경보 모두 꺼짐 · 공포 18 이상','2.25배'],['선 아래 · 경보 하나라도 켜짐 · 공포 18 아래','1.5배'],['선 아래 · 경보 하나라도 켜짐 · 공포 18 이상','0배']].map(r=>`<tr><td style="padding:5px 4px;white-space:normal">${r[0]}</td><td class="n"><b>${r[1]}</b></td></tr>`).join('')}</tbody></table></div>
    <ul class="note" style="margin:6px 0 0;padding-left:18px;line-height:1.65"><li><b>선 위/아래</b>: 선보다 1% 넘게 위로 마감하면 '위', 3% 넘게 아래면 '아래', 그 사이면 전날 상태 그대로예요.</li><li><b>공포</b>: 공포 지수(VIX) 10거래일 평균. <b>낙폭</b>: 1년 최고 종가 대비. −15%를 깨면 −8% 안으로 돌아와야 회복으로 봐요.</li><li><b>경보 넷</b>: 거품(3년 안에 나스닥이 4년 평균의 2배) · 금리 역전(2년 안에 10년 금리 &lt; 2년 금리) · 3개월 금리 급등(1년 안에 1년 새 +1%p) · 비상 차단기(고점 대비 −25%).</li><li><b>예외</b>: 거품이면 최대 2.25배. 공포 지수가 35를 넘었다가 20% 넘게 내려오고 회사채 스프레드가 4% 아래면(지금 ${I.sp.toFixed(2)}%) 0배를 1.5배로 올려요.</li><li><b>매매</b>: 판정이 바뀐 다음 거래일 종가. 바뀌지 않아도 1월·7월 첫 거래일을 확인하고 다음 날 비중을 다시 맞춰요.</li></ul>`)}
-  ${DCA.html()}</div>`},
+  ${LUMP.html()}</div>`},
  cmp(){const t1=TP.md()==='t',T=[['2010.2 ~ 지금 <span class="note">실제 TQQQ 시대</span>','205배',t1?'192배':'125배',0],['1999.1 ~ 지금 <span class="note">닷컴 직전에 시작</span>','1.9배',t1?'1,155배':'617배',1],['가장 크게 빠진 폭 <span class="note">1999~</span>','−100%',t1?'−55%':'−42%',1],['닷컴 붕괴 <span class="note">2000.3~02.10</span>','−100%',t1?'−47%':'−33%',1],['금융위기 <span class="note">2007.10~08.11</span>','−94%',t1?'−44%':'−41%',1],['코로나 <span class="note">2020.2~3</span>','−70%',t1?'−37%':'−37%',1],['2022 금리 급등 <span class="note">21.11~22.12</span>','−82%',t1?'−41%':'−33%',1],['이번 하락 <span class="note">26.10.6 고점~12.23</span>','−36%',t1?'−39%':'−32%',t1?0:1],['16년 뒤 결과 <span class="note">가운데 값</span>','1.3배',t1?'77배':'48배',1],['16년 뒤 결과 <span class="note">운 나쁜 10%</span>','0.08배',t1?'34배':'26배',1],['16년에 100배 넘은 비율','11%',t1?'31%':'12%',1]];
   const D=[['−20%보다 얕음','64번',t1?'16%':'0%',t1?'7.1배 → 6.1배':'7.1배 → 5.1배'],['−20 ~ −30%','51번',t1?'14%':'12%',t1?'4.6배 → 4.1배':'4.6배 → 3.2배'],['−30 ~ −40% (2022년)','56번','100%',t1?'2.5배 → 4.3배':'2.5배 → 4.0배'],['−40%보다 깊음 (2008년)','59번','100%',t1?'0.7배 → 2.1배':'0.7배 → 1.9배']];
   return `<div class="card" id="tpCmp" style="padding:14px">
@@ -2779,16 +2779,19 @@ const TP={j:null,at:0,COL:'#d6336c',op:{},
  csv(){const {J,I,d,l}=TP.now(),w=TP.W[l];return [['[TRIPOD 2.0 판정 — Max · '+TP.mdL()+']'],['기준일',J.end,'단계',TP.NM[l][0],'배수',l,'판정 시작일',d],['TQQQ(%)',w[0]*100,'UPRO(%)',w[1]*100,'SGOV(%)',Math.round((1-w[0]-w[1])*100)],['나스닥100',I.ndx,'200일선',I.m200,'250일선',I.m250,'VIX 10일 평균',I.v10,'1년 고점 대비(%)',Math.round(I.dd*1000)/10],[]]}
 };
 {const _c=APP.csv;APP.csv=function(){let r=[];try{r=TP.csv()}catch(e){}return r.concat(_c())}}
-/* 📅 적립 계획 (2026-11-27 결정): 거치 1만 달러는 따로 계속 보유, 가진 현금은 모두 '매일 같은 금액'으로 적립 */
-const DCA={
- dcaG(){let o={};try{o=JSON.parse(localStorage.getItem('laoer_dca')||'{}')}catch(e){}return{t:+o.t||100000,e:o.e||'2030-05-31'}},
- dcaN(e){const a=new Date(),b=new Date(e+'T00:00:00');let n=0;for(const d=new Date(a.getFullYear(),a.getMonth(),a.getDate()+1);d<=b;d.setDate(d.getDate()+1)){const w=d.getDay();if(w&&w<6)n++}return Math.max(0,Math.round(n*(252/261)))},
- dcaU(){const t=+document.getElementById('dcaT').value||0,e=document.getElementById('dcaE').value;try{localStorage.setItem('laoer_dca',JSON.stringify({t,e}))}catch(x){}const n=DCA.dcaN(e),el=document.getElementById('dcaR');if(el)el.innerHTML=DCA.dcaR(t,n);const sm=document.getElementById('dcaS');if(sm)sm.innerHTML=n&&t?'· 하루 약 <b>'+Math.round(t/n).toLocaleString('en-US')+'달러</b>':''},
- dcaR(t,n){if(!n||!t)return '끝낼 날짜를 오늘 뒤로 정해 주세요.';return `거래일 약 <b>${n.toLocaleString('ko-KR')}일</b> → 하루 <b style="font-size:18px;color:#1a5fb4">${Math.round(t/n).toLocaleString('en-US')}달러</b>씩 <span class="note">(주말·미국 휴장일 약 9일/년 뺀 어림값)</span>`},
- html(){const g=DCA.dcaG(),n=DCA.dcaN(g.e);return TP.det('dca',`📅 내 적립 계획 — 매일 같은 금액 <span id="dcaS" style="font-weight:400">${n&&g.t?'· 하루 약 <b>'+Math.round(g.t/n).toLocaleString('en-US')+'달러</b>':''}</span>`,`<div style="font-size:13.5px;line-height:1.7">
-  <div>🔒 <b>거치식 1만 달러</b>: 따로 계속 보유 (적립 돈과 섞지 않음)<br>💧 <b>가진 현금 전부</b>: 한 번에 넣지 않고 <b>매일 같은 금액</b>으로 나눠서 매수</div>
-  <div style="margin:8px 0;padding:8px 10px;background:#eef4fb;border-radius:8px">적립 총액 <input id="dcaT" type="number" min="0" step="1000" value="${g.t}" oninput="DCA.dcaU()" style="width:96px">달러 · 끝낼 날짜 <input id="dcaE" type="date" value="${g.e}" onchange="DCA.dcaU()"><div id="dcaR" style="margin-top:4px">${DCA.dcaR(g.t,n)}</div></div>
-  <div class="note">아직 정할 것: 매일 넣는 돈을 전부 TQQQ로 살지, 위 TRIPOD 비중대로(현금 자리 SGOV 포함) 나눠 살지.</div></div>`)}
+/* 💰 한 번에 넣기 계획 (2026-12-28 사용자 결정: 매일 같은 금액 적립 → 한 번에 넣기. 거치 1만 달러는 따로 계속 보유) */
+const LUMP={
+ html(){const {l,J}=TP.now(),w=TP.W[l],q=TP.NM[l],p=x=>Math.round(x*100)+'%',L=TP.md()==='t'?[['3년 5개월 나누기와 비교','91%','3.2배 / 1.9배','0.70배 / 0.95배','−50% / −15%']]:[['3년 5개월 나누기와 비교','93%','2.9배 / 1.8배','0.89배 / 0.92배','−42% / −14%']],r=L[0];
+  return TP.det('lump','💰 한 번에 넣기 계획',`<div style="font-size:13.5px;line-height:1.7">
+  <ol style="margin:0;padding-left:20px"><li>넣는 날의 단계대로 한 번에 사요. 지금은 <b style="color:${q[2]}">${q[1]}</b> → TQQQ ${p(w[0])}${w[1]?` · UPRO ${p(w[1])}`:''} · SGOV ${p(1-w[0]-w[1])}. 금액은 위 '내 투자금' 칸에 넣으면 나와요.</li>
+  <li><b>처음 넣는 날</b>은 단계가 바뀌지 않았어도 이 비중으로 사요. 미국 장 마감 1시간~30분 전에요.</li>
+  <li><b>SGOV 몫으로 TQQQ를 더 사지 않아요.</b> 단계가 올라갈 때 쓰는 돈이에요.</li>
+  <li>그 뒤로는 맨 위 '지금 할 일'만 따라가요. 새로 생기는 돈도 그날 단계 비중대로 넣어요.</li></ol>
+  <div style="margin-top:6px">🔒 <b>거치식 1만 달러</b>는 따로 계속 보유 (이 비중 계산에 넣지 않음)</div>
+  <div style="font-weight:700;margin-top:8px">나눠 넣기와 비교 <span class="note" style="font-weight:400">(${TP.mdL()} · 1991년부터 매달 시작 391번 · 세금 전)</span></div>
+  <div class="tw"><table class="g" style="font-size:12.5px;width:100%;margin-top:4px"><thead><tr><th style="padding:5px 4px;white-space:normal">3년 5개월 뒤</th><th class="n">한 번에 / 매일 나눠서</th></tr></thead><tbody>
+   <tr><td style="padding:5px 4px">한 번에가 이긴 비율</td><td class="n"><b>${r[1]}</b></td></tr><tr><td style="padding:5px 4px">가운데 결과</td><td class="n">${r[2]}</td></tr><tr><td style="padding:5px 4px">가장 나빴던 결과</td><td class="n">${r[3]}</td></tr><tr><td style="padding:5px 4px;white-space:normal">도중에 원금보다 가장 많이 빠진 폭</td><td class="n">${r[4]}</td></tr></tbody></table></div>
+  <div class="note" style="margin-top:4px">⚠️ 넣자마자 원금이 ${r[4].split(' ')[0]}까지 줄었던 적이 있어요. 3~5년 안에 쓸 돈과 비상금은 빼고 넣으세요. 기간이 겹치는 시험이라 391번이 모두 따로따로인 것은 아니에요.</div></div>`)}
 };
 /* 🧹 첫 화면(2026-12-28) = ① 🔺 TRIPOD 판정 → ② 하락 상태 → ③ 지금 시세 → ④ 환율 → ⑤ TQQQ 속 종목 → ⑥ TRIPOD vs 보유 → ⑦ 10만 달러 성장 차트 → ⑧ 참고(접힘) */
 APP.views.home=function(){const t=f=>{try{return f()||''}catch(e){return ''}};
@@ -2798,7 +2801,7 @@ APP.views.home=function(){const t=f=>{try{return f()||''}catch(e){return ''}};
 boot();LIVE.refresh();LIVE.auto();
 
 /* 🔄 새 버전 알림 (PC용 파일 전용 — 아이폰 앱·아티팩트는 따로 처리) : GitHub의 version.txt가 이 파일보다 새로우면 위에 알림 · 누르면 새 파일 내려받기 */
-const FILE_BUILD='20261228074152';
+const FILE_BUILD='20261228083838';
 async function chkFileUpd(){if(typeof PWA!=='undefined'||typeof ART!=='undefined')return;try{const r=await fetch('https://raw.githubusercontent.com/jakekim213/Trillionare/main/version.txt?t='+Date.now(),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)return;const v=(await r.text()).trim();if(!/^\d{14}$/.test(v)||v<=FILE_BUILD||document.getElementById('fUpd'))return;
  const d=v.slice(0,4)+'-'+v.slice(4,6)+'-'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12),bs='border:0;border-radius:8px;padding:5px 10px;margin-left:6px;font:inherit;font-weight:700;cursor:pointer';
  const b=document.createElement('div');b.id='fUpd';b.className='noprint';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:90;background:#1f6feb;color:#fff;padding:10px 14px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:calc(100vw - 24px);font-size:14px;line-height:1.5';
