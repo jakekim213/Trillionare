@@ -241,7 +241,10 @@ try:
     pt = {}
     try: pt = json.load(open('prev_tp.json'))
     except Exception: pass
-    if pt.get('v') != 1 or now - pt.get('at', 0) > 3 * 3600:
+    # 미국 장 마감 정리(21:20 UTC) 뒤 6시간 동안은 그날 종가 판정이 나올 때까지 15분마다 다시 시도, 그 밖에는 3시간마다
+    _g = time.gmtime(now - 21 * 3600 - 20 * 60); _d = time.strftime('%Y-%m-%d', _g); _in = (now - 21 * 3600 - 20 * 60) % 86400 < 6 * 3600
+    _due = _in and _g.tm_wday < 5 and pt.get('end', '') < _d and now - pt.get('at', 0) > 900
+    if pt.get('v') != 1 or now - pt.get('at', 0) > 3 * 3600 or _due:
         try:
             import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
             import tripod

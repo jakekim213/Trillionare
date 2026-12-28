@@ -1964,7 +1964,7 @@ let i1=-1;for(let i=W.length-1;i>=0;i--)if(W[i].d<=e){i1=i;break}if(i1<=i0)i1=Ma
    <div class="noprint" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0 2px"><span class="note" style="min-width:34px">이평선</span>${B('ma','off','끄기',LT.ma||'3')}${B('ma','200','200일',LT.ma||'3')}${B('ma','3','60·120·200·250일',LT.ma||'3')}${B('ma','all','20~250일 모두',LT.ma||'3')}<span class="note" style="margin-left:8px">규칙</span>${TP.btn()}<span class="note" style="margin-left:6px">💡 그래프 위를 <b>마우스로 끌면</b> 그 구간만 크게 · 두 번 누르면 전체로</span></div>
    ${LT.nav()}
    <div id="ltBox">${LT.chart()}</div>
-   <p class="note" style="margin:4px 0 10px">세로 눈금은 '몇 배' 기준(한 칸 = 같은 배수) · 고른 기간의 시작일에 10만 달러를 넣었다고 보고 계산 · 마우스를 올리면 그날 금액.<br>🔺 <b style="color:#d6336c">분홍 굵은 선</b> = <b>TRIPOD 2.0 규칙(Max)</b>대로 ${TP.md()==='t'?'TQQQ만':'TQQQ·UPRO를'} 사고팔았을 때 (맨 위 🔺 카드에서 고른 방식, 매일 종가로 계산). 판정 다음 날 종가에 비중 맞춤 · 세금 22%(연 250만 원 공제) 반영 · 💵 현금 자리는 미국 3개월 국채 금리(이자세 15.4% 뒤)를 받는다고 계산 · 수수료 제외.</p>
+   <p class="note" style="margin:4px 0 10px">세로 눈금은 '몇 배' 기준(한 칸 = 같은 배수) · 고른 기간의 시작일에 10만 달러를 넣었다고 보고 계산 · 마우스를 올리면 그날 금액.<br>🔺 <b style="color:#d6336c">분홍 굵은 선</b> = <b>TRIPOD 2.0 규칙(Max)</b>대로 ${TP.md()==='t'?'TQQQ를':'TQQQ·UPRO를'} 사고팔았을 때 (맨 위 🔺 카드에서 고른 방식, 매일 종가로 계산). 판정 다음 날 종가에 비중 맞춤 · 세금 22%(연 250만 원 공제) 반영 · 💵 현금 자리는 미국 3개월 국채 금리(이자세 15.4% 뒤)를 받는다고 계산 · 수수료 제외.</p>
   </div>`},
  yearBars(){let W;try{W=LT.data().W}catch(e){return ''}if(!W||!W.length)return '';const K=[['t','TQQQ','#2a78d6']];
   const Y={};W.forEach(w=>{const y=+w.d.slice(0,4);(Y[y]=Y[y]||{f:w,l:w}).l=w});const ys=Object.keys(Y).map(Number).sort();const R=[];
@@ -2687,8 +2687,8 @@ const TP={j:null,at:0,COL:'#d6336c',op:{},
  md(){if(TP._md)return TP._md;let v='';try{v=localStorage.getItem('tp_md')}catch(e){}return TP._md=v==='t'?'t':'m'},
  setMd(v){TP._md=v;try{localStorage.setItem('tp_md',v)}catch(e){}render()},
  get W(){return TP.WS[TP.md()]},
- mdL(){return TP.md()==='t'?'TQQQ만':'TQQQ+UPRO'},
- mdH(){const m=TP.md(),b=(k,t,n)=>`<button type="button" onclick="TP.setMd('${k}')" aria-pressed="${m===k}" style="flex:1 1 0;min-width:0;font:inherit;padding:8px 6px;border-radius:9px;cursor:pointer;line-height:1.35;border:2px solid ${m===k?TP.COL:'#cfd6df'};background:${m===k?'#fdeef4':'#fff'};color:#17202e"><b style="font-size:14px">${m===k?'✓ ':''}${t}</b><br><span style="font-size:11.5px;color:#54627a">${n}</span></button>`;return `<div role="group" aria-label="담는 방식" style="display:flex;gap:8px">${b('m','원래대로','TQQQ 60 : UPRO 40')}${b('t','TQQQ만','더 벌지만 더 흔들림')}</div>`},
+ mdL(){return TP.md()==='t'?'TQQQ로만':'TQQQ+UPRO'},
+ mdH(){const m=TP.md(),l=TP.now().l,sub=k=>{const w=TP.WS[k][l],p=x=>Math.round(x*100);return '지금 '+(l?`TQQQ ${p(w[0])}${k==='m'?` · UPRO ${p(w[1])}`:''} · `:'')+`SGOV ${p(1-w[0]-w[1])}`},b=(k,t,n)=>`<button type="button" onclick="TP.setMd('${k}')" aria-pressed="${m===k}" style="flex:1 1 0;min-width:0;font:inherit;padding:8px 6px;border-radius:9px;cursor:pointer;line-height:1.35;border:2px solid ${m===k?TP.COL:'#cfd6df'};background:${m===k?'#fdeef4':'#fff'};color:#17202e"><b style="font-size:14px">${m===k?'✓ ':''}${t}</b><br><span style="font-size:11.5px;color:#54627a">${n}</span></button>`;return `<div role="group" aria-label="담는 방식" style="display:flex;gap:8px">${b('m','주식은 TQQQ+UPRO로',sub('m'))}${b('t','주식은 TQQQ로만',sub('t'))}</div><div class="note" style="margin-top:6px;line-height:1.55">${l?`두 ETF 모두 3배라서, ${TP.NM[l][1]} 단계면 <b>${l} ÷ 3 = 주식 ${Math.round(l/3*100)}%</b>만 담아요. 나머지는 SGOV(현금 자리)예요.`:'0배 단계라 어느 쪽을 골라도 모두 SGOV(현금 자리)예요.'} <b>왼쪽</b>은 앱 원래 방식, <b>오른쪽</b>은 더 벌지만 더 흔들려요.</div>`},
  J(){return TP.j&&TP.j.end>=TP0.end?TP.j:TP0},
  now(){const J=TP.J(),h=J.H[J.H.length-1];return{J,I:J.i,d:h[0],l:h[1],prev:J.H[J.H.length-2][1]}},
  async load(){if(Date.now()-TP.at<10*60e3)return;TP.at=Date.now();try{const j=await LIVE.ghJ('tp.json',8000);if(j&&j.v===1&&j.H&&j.H.length>40&&j.i&&j.end>=TP0.end){const nw=!TP.j||j.end!==TP.j.end;TP.j=j;TP._u=null;if(nw)render()}}catch(e){}},
@@ -2733,9 +2733,9 @@ const TP={j:null,at:0,COL:'#d6336c',op:{},
   const kd=new Date(Date.parse(nd)+864e5).toISOString().slice(0,10),pill=(t,c)=>`<b style="color:${c};white-space:nowrap">${t}</b>`,L1=(n,u,m)=>{const z=TP.one(I,u),q=TP.NM[z];return `<tr><td style="padding:6px 4px;white-space:normal"><b>${n}일선 규칙</b><div class="note">나스닥 ${f(I.ndx)} · ${n}일선 ${f(m)} (${pp(I.ndx/m-1)})</div></td><td class="n" style="font-weight:700">${u?'위':'아래'}</td><td class="n">${pill(q[1],q[2])}</td></tr>`};
   const al=[['거품',I.bub,`4년 평균의 ${(I.ndx/I.m4).toFixed(2)}배 (2배면 켜짐)`],['금리 역전',I.inv,`10년−2년 금리 ${I.s102.toFixed(2)}%p (0 아래면 켜짐)`],['3개월 금리 급등',I.sur,`1년 새 ${I.g3>=0?'+':'−'}${Math.abs(I.g3).toFixed(2)}%p (+1.00이면 켜짐)`],['비상 차단기',I.brk,`1년 고점 대비 ${pp(I.dd)} (−25%면 켜짐)`]];
   const R=TP.next().sort((a,b)=>b[1]-a[1]);
-  const act=ch?`<b>${md(nd)}</b> 미국 장 마감 1시간~30분 전에 아래 비중으로 바꾸기 <span class="note">(한국 시간 ${md(kd)} 새벽)</span>`:reb?`단계는 그대로지만 <b>반년에 한 번 비중 다시 맞추는 날</b>이에요 — ${md(nd)} 미국 장 마감 전에 아래 비중으로`:`<b>그대로 유지</b> — 단계가 바뀌지 않았어요. 사고팔지 않아도 돼요.`;
+  const late=Date.now()>Date.parse(nd+'T21:00:00Z'),act=late?`⏳ <b>${md(nd)} 종가 판정을 기다리는 중</b>이에요. 보통 장 마감 뒤 1시간 안에 새로 나와요. ${ch?`<span class="note">(${mul}로 바꾸는 시간은 지났어요. 아직 못 바꿨다면 새 판정을 보고 다음 장 마감 전에 맞추면 돼요)</span>`:''}`:ch?`<b>${md(nd)}</b> 미국 장 마감 1시간~30분 전에 아래 비중으로 바꾸기 <span class="note">(한국 시간 ${md(kd)} 새벽)</span>`:reb?`단계는 그대로지만 <b>반년에 한 번 비중 다시 맞추는 날</b>이에요 — ${md(nd)} 미국 장 마감 전에 아래 비중으로`:`<b>그대로 유지</b> — 단계가 바뀌지 않았어요. 사고팔지 않아도 돼요.`;
   return `<div class="card" id="tpCard" style="border:4px solid ${col};margin-bottom:18px;padding:14px;background:linear-gradient(180deg,#fff,#f7f9fb)">
-  <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline"><b style="font-size:15px">🔺 TRIPOD 판정</b><span class="note">${esc(J.end)} 미국 종가 기준 · ${TP.md()==='t'?'Max 신호 · TQQQ만':'Max 등급'}</span></div>
+  <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline"><b style="font-size:15px">🔺 TRIPOD 판정</b><span class="note">${esc(J.end)} 미국 종가 기준 · ${TP.md()==='t'?'Max 신호 · 주식은 TQQQ로만':'Max 등급'}</span></div>
   <div style="display:flex;align-items:center;gap:14px;margin:10px 0 8px"><span style="font-size:44px;line-height:1">${ic}</span><div>
    <div style="font-size:clamp(25px,7vw,38px);font-weight:900;color:${col};line-height:1.1">${nm} ${mul}</div>
    <div style="font-size:14px">${say} · ${ch?`<b>${TP.NM[prev][1]} → ${mul}로 바뀜</b>`:esc(d)+' 판정부터'}</div></div></div>
@@ -2766,10 +2766,10 @@ const TP={j:null,at:0,COL:'#d6336c',op:{},
   <div class="note" style="margin-top:4px;line-height:1.55">닷컴 바닥(2002-10) 뒤 매달 사서 5년 들고 간 230번이에요. 얕은 하락에선 보유가, 30% 넘는 하락에선 TRIPOD가 나았어요. 기간이 서로 겹쳐서 230번이 모두 따로따로인 시험은 아니에요.</div>
   ${TP.det('chk','🔬 이 숫자를 믿어도 될까? — 검증과 약점',`<ul class="note" style="margin:0;padding-left:18px;line-height:1.65">
    <li><b>규칙을 똑같이 옮겼는지</b>: 앱이 공개한 최대 낙폭 −47.2%(세금 전), 거품 경보 1998.12~2003.09, 판정 변경 1년 3.5번이 똑같이 나왔어요. 재진입이 끝난 뒤 다시 켜지는 방식은 앱에 안 적혀 있어 추정했어요.</li>
-   ${t1?`<li><b>'TQQQ만'은 앱에 없는 방식이에요.</b> TRIPOD 신호는 그대로 두고 UPRO 몫까지 TQQQ로 바꿔 계산했어요. 세금 전으로 보면 최대 낙폭은 −58%(1991년~)로, 원래 방식(−47.2%)보다 깊어요.</li>
+   ${t1?`<li><b>'주식은 TQQQ로만'은 앱에 없는 방식이에요.</b> TRIPOD 신호는 그대로 두고 UPRO 몫까지 TQQQ로 바꿔 계산했어요. 세금 전으로 보면 최대 낙폭은 −58%(1991년~)로, 원래 방식(−47.2%)보다 깊어요.</li>
    <li><b>⚠️ 1,155배는 운이 좋은 쪽 숫자예요.</b> 하루만 늦게 사고팔아도 697배, 이틀 늦으면 680배였어요. 규칙의 숫자를 조금씩 흔든 300가지의 가운데는 <b>593배</b>였고, 1,155배는 위에서 2% 안에 들어요. 과거에 잘 맞게 고른 숫자일 수 있어요.</li>
    <li><b>2010년부터는 보유를 이기기 어려웠어요.</b> 흔든 300가지 중 보유(205배)를 이긴 것은 44가지(15%)였고, 가운데는 163배였어요.</li>
-   <li><b>나스닥 쏠림</b>: 2000~2010년 10년은 TQQQ만 +99%, TQQQ+UPRO +127%였어요. 이번 하락에서도 TQQQ만(−39%)이 그냥 보유(−36%)보다 더 빠졌어요.</li>
+   <li><b>나스닥 쏠림</b>: 2000~2010년 10년은 TQQQ로만 +99%, TQQQ+UPRO +127%였어요. 이번 하락에서도 TQQQ로만(−39%)이 그냥 보유(−36%)보다 더 빠졌어요.</li>
 `:`<li><b>표의 −42%와 앱의 −47.2%</b>: 표는 '그날 다 팔고 세금 낸 뒤 손에 쥐는 돈' 기준, 1999년부터예요. 앱은 세금 전, 1991년부터예요.</li>
    <li><b>⚠️ 617배는 운이 좋은 쪽 숫자예요.</b> 하루만 늦게 사고팔아도 381배, 이틀 늦으면 363배였어요. 규칙의 숫자를 조금씩 흔든 300가지의 가운데는 <b>344배</b>였고, 617배는 위에서 2% 안에 들어요. 과거에 잘 맞게 고른 숫자일 수 있어요.</li>
    <li><b>2010년부터는 보유를 못 이겼어요.</b> 흔든 300가지 중 보유(205배)를 이긴 것은 하나도 없었어요.</li>`}
@@ -2801,7 +2801,7 @@ APP.views.home=function(){const t=f=>{try{return f()||''}catch(e){return ''}};
 boot();LIVE.refresh();LIVE.auto();
 
 /* 🔄 새 버전 알림 (PC용 파일 전용 — 아이폰 앱·아티팩트는 따로 처리) : GitHub의 version.txt가 이 파일보다 새로우면 위에 알림 · 누르면 새 파일 내려받기 */
-const FILE_BUILD='20261228083838';
+const FILE_BUILD='20261229072939';
 async function chkFileUpd(){if(typeof PWA!=='undefined'||typeof ART!=='undefined')return;try{const r=await fetch('https://raw.githubusercontent.com/jakekim213/Trillionare/main/version.txt?t='+Date.now(),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)return;const v=(await r.text()).trim();if(!/^\d{14}$/.test(v)||v<=FILE_BUILD||document.getElementById('fUpd'))return;
  const d=v.slice(0,4)+'-'+v.slice(4,6)+'-'+v.slice(6,8)+' '+v.slice(8,10)+':'+v.slice(10,12),bs='border:0;border-radius:8px;padding:5px 10px;margin-left:6px;font:inherit;font-weight:700;cursor:pointer';
  const b=document.createElement('div');b.id='fUpd';b.className='noprint';b.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:90;background:#1f6feb;color:#fff;padding:10px 14px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:calc(100vw - 24px);font-size:14px;line-height:1.5';
